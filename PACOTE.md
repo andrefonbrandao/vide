@@ -26,15 +26,19 @@ sejam publicadas de uma vez só, quando o professor autorizar ("pode publicar").
 
 ## Situação
 
-**Pacote 43** aberto em 2026-12-01, a partir da versão 0.58.0 (já publicada).
+**Pacote 44** aberto em 2026-12-01, a partir da versão 0.59.0 (já publicada).
+
+| # | Ideia | Situação |
+|---|---|---|
+| 1 | **Correção: nas "Questões para debate", questões longas cortavam as últimas alternativas** (na tela do professor e no projetor). A letra agora diminui sozinha até caber o enunciado, todas as alternativas e a resposta, como já acontecia no Jogo de perguntas | No pacote |
+
+## Pacotes anteriores
+
+### Pacote 43 (publicado como 0.59.0 em 2026-12-01)
 
 | # | Ideia | Situação |
 |---|---|---|
 | 1 | **Provas no modelo da instituição ("Arquivos exportáveis", no grupo Turma).** (a) **Pedir à IA (caso concreto)**: em Questões › Adicionar questões, um terceiro botão monta o pedido para a IA escrever questões de **caso concreto hipotético, quatro alternativas, uma certa** (temas, quantidade, disciplina e lei principal; não restringe assuntos que já têm questões no banco), já no formato do "Colar várias de uma vez", com explicação, fundamento e assunto. (b) **Arquivos exportáveis**: escolhe a turma; cada **prova** fica guardada na turma (nome, Grau A/B/C ou nenhum, código da turma na instituição, professor, data, critérios, valor total); as **questões** vêm do banco da disciplina (só as de alternativas), com busca, assunto, "acrescentar todas" e "acrescentar um questionário inteiro", e a ordem se ajusta com ↑↓. As **avaliações formativas** ficam na **disciplina** (título e perguntas) e, em cada prova, marca-se quais aparecem na página "Seleção de avaliação formativa". Opções: **duas versões** (a Versão 2 com as questões em outra ordem e, se marcado, as alternativas embaralhadas; sempre o mesmo sorteio para a mesma prova; chamadas "Versão 1/2" para não confundir com o Grau A) e **folha de respostas** no fim (no gabarito, preenchida). Baixa **prova e gabarito** (correta em verde) de cada versão em **Word e PDF**, um a um ou **tudo num .zip**. Visual: logotipos Uniftec/IBGEN/FTEC, quadro dos Graus, quadro de identificação, questões em duas colunas, "Revisão 00". Duplicar e apagar provas. Junto: a importação de várias questões guarda a ordem do texto colado | Publicada (0.59.0) |
-
-**Fechado e publicado como versão 0.59.0.**
-
-## Pacotes anteriores
 
 ### Pacote 42 (publicado como 0.58.0 em 2026-11-25)
 

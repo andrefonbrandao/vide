@@ -26,7 +26,7 @@ export function DebateTela({ tela, aoRiscar }: { tela: TelaDebate; aoRiscar?: (i
       {q.tipo === 'conceito' ? (
         <>
           <div className="deb-corpo deb-conceito">
-            <Cabe chave={chave}>
+            <Cabe chave={chave} className="cabe-bloco">
               <ol className="deb-dicas">
                 {q.dicas.slice(0, Math.max(tela.dicasVisiveis, tela.revelada ? q.dicas.length : 0)).map((d, k) => (
                   <li key={k}>{d}</li>
@@ -44,7 +44,7 @@ export function DebateTela({ tela, aoRiscar }: { tela: TelaDebate; aoRiscar?: (i
         </>
       ) : (
         <div className="deb-corpo">
-          <Cabe chave={chave}>
+          <Cabe chave={chave} className="cabe-bloco">
             <p className="deb-enunciado">{q.enunciado}</p>
             <ul className="deb-alts">
               {q.alternativas.map((a, k) => {
