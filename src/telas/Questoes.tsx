@@ -287,20 +287,11 @@ function PedidoIACaso({ aoColar }: { aoColar: () => void }) {
   const [quantidade, setQuantidade] = useState(10);
   const [disciplina, setDisciplina] = useState('');
   const [copiado, setCopiado] = useState(false);
-  const [semRepetir, setSemRepetir] = useState(true);
-  const [banco, setBanco] = useState<Questao[]>([]);
   useEffect(() => {
     const t = turmaAtiva();
     void listarDisciplinas().then((ds) => setDisciplina(ds.find((d) => d.id === t?.disciplinaId)?.nome ?? ''));
-    void listarQuestoes().then(setBanco);
   }, []);
-  // Para não repetir: os assuntos já cobertos pelas questões de alternativas do banco (desta turma).
-  const evitar = useMemo(() => {
-    if (!semRepetir) return [];
-    const ass = assuntosDasQuestoes(banco.filter((q) => q.tipo === 'multipla'));
-    return ass.map((a) => `${a.assunto} (${a.total} ${a.total === 1 ? 'questão' : 'questões'})`);
-  }, [banco, semRepetir]);
-  const pedido = pedidoQuestoesCaso({ temas, quantidade, disciplina, lei: abreviacaoDe(diplomaPrincipal()), evitar });
+  const pedido = pedidoQuestoesCaso({ temas, quantidade, disciplina, lei: abreviacaoDe(diplomaPrincipal()) });
   return (
     <div className="cartao">
       <p className="ajuda">
@@ -321,10 +312,6 @@ function PedidoIACaso({ aoColar }: { aoColar: () => void }) {
           <input id="ia-disc" type="text" value={disciplina} onChange={(e) => setDisciplina(e.target.value)} placeholder="ex.: Direito Processual Civil I" />
         </div>
       </div>
-      <label className="ajuda" style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-        <input type="checkbox" checked={semRepetir} onChange={(e) => setSemRepetir(e.target.checked)} />
-        Pedir para não repetir os assuntos que já têm questões no banco{evitar.length ? ` (${evitar.length})` : ''}
-      </label>
       <details style={{ margin: '10px 0' }}>
         <summary className="ajuda">Ver o pedido</summary>
         <pre className="mono modelo-questoes">{pedido}</pre>

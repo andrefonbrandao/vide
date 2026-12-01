@@ -9,8 +9,6 @@ export interface PedidoQuestoesCaso {
   disciplina?: string;
   /** "CPC" — a lei em que o fundamento deve ser buscado. */
   lei?: string;
-  /** Questões que já existem no banco sobre o tema (para não repetir). */
-  evitar?: string[];
 }
 
 /** Um exemplo no estilo das provas do professor, no formato de importação. */
@@ -27,7 +25,6 @@ Assunto: sucessão processual`;
 export function pedidoQuestoesCaso(p: PedidoQuestoesCaso): string {
   const n = Math.max(1, Math.min(30, Math.round(p.quantidade) || 10));
   const lei = p.lei?.trim() || 'CPC';
-  const evitar = (p.evitar ?? []).map((e) => e.trim()).filter(Boolean).slice(0, 40);
   return `Sou professor de ${p.disciplina?.trim() || 'Direito'} na graduação e preciso de ${n} ${n === 1 ? 'questão' : 'questões'} de múltipla escolha para provas e atividades de revisão.
 
 CONTEÚDO A COBRIR:
@@ -40,7 +37,7 @@ COMO CADA QUESTÃO DEVE SER:
 - A resposta correta deve variar de letra ao longo das questões.
 - Distribua as questões pelos temas acima; não repita o mesmo ponto.
 - Use só dispositivos que existem e se aplicam ao caso (${lei}).
-- Sem pessoas reais, empresas reais conhecidas ou casos famosos.${evitar.length ? `\n\nNÃO REPITA ESTES PONTOS, QUE JÁ ESTÃO NO MEU BANCO:\n${evitar.map((e) => `- ${e}`).join('\n')}` : ''}
+- Sem pessoas reais, empresas reais conhecidas ou casos famosos.
 
 RESPONDA SOMENTE COM AS QUESTÕES, sem comentários antes ou depois, exatamente neste formato (uma linha em branco entre as questões; o enunciado numa linha só):
 

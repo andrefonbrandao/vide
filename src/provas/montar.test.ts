@@ -94,11 +94,11 @@ describe('montarProva', () => {
 
 describe('pedido para a IA', () => {
   test('leva os temas, a quantidade e o formato de importação', () => {
-    const p = pedidoQuestoesCaso({ temas: 'litisconsórcio\nassistência', quantidade: 12, disciplina: 'Direito Processual Civil I', lei: 'CPC', evitar: ['sentença (3 questões)'] });
+    const p = pedidoQuestoesCaso({ temas: 'litisconsórcio\nassistência', quantidade: 12, disciplina: 'Direito Processual Civil I', lei: 'CPC' });
     expect(p).toContain('12 questões');
     expect(p).toContain('litisconsórcio\nassistência');
     expect(p).toContain('Sobre o caso, assinale a alternativa correta:');
-    expect(p).toContain('- sentença (3 questões)');
+    expect(p).not.toContain('NÃO REPITA');
     expect(p).toContain('Resposta: B');
   });
 
