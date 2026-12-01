@@ -44,8 +44,12 @@ export async function adicionarQuestoes(
   extra: { pasta: string; etiquetas: string[]; questionario?: string },
 ): Promise<{ questoes: Questao[]; questionario: Questionario | null }> {
   // Assuntos de cada questão (do texto colado) + os assuntos escolhidos para todas.
-  const questoes = lista.map(({ assuntos = [], ...q }) => ({
+  // Cada uma com um milésimo de segundo a mais: a lista segue a ordem do texto colado.
+  const inicio = Date.now();
+  const questoes = lista.map(({ assuntos = [], ...q }, i) => ({
     ...base(),
+    criado_em: new Date(inicio + i).toISOString(),
+    atualizado_em: new Date(inicio + i).toISOString(),
     ...vinculoConteudoNovo(),
     ...q,
     pasta: extra.pasta,

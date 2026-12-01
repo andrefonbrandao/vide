@@ -7,7 +7,9 @@ import { Figura } from './ConsultaTela';
 import { confirmar } from '../comum/avisos';
 import { useEffect, useMemo, useState } from 'react';
 import { baixar } from '../comum/registro';
-import { diplomaPrincipal, todosDiplomas } from '../dados/diplomas';
+import { abreviacaoDe, diplomaPrincipal, todosDiplomas } from '../dados/diplomas';
+import { pedidoQuestoesCaso } from '../provas/pedidoIA';
+import { listarDisciplinas } from '../turmas/banco';
 import { lerDigitado } from '../voz/digitado';
 import {
   adicionarQuestoes,
@@ -278,10 +280,83 @@ export function FormQuestao({
 }
 
 // ---------------------------------------------------------------------------
+// Pedido pronto para a IA: questões de caso concreto no formato do "Colar várias de uma vez"
+
+function PedidoIACaso({ aoColar }: { aoColar: () => void }) {
+  const [temas, setTemas] = useState('');
+  const [quantidade, setQuantidade] = useState(10);
+  const [disciplina, setDisciplina] = useState('');
+  const [copiado, setCopiado] = useState(false);
+  const [semRepetir, setSemRepetir] = useState(true);
+  const [banco, setBanco] = useState<Questao[]>([]);
+  useEffect(() => {
+    const t = turmaAtiva();
+    void listarDisciplinas().then((ds) => setDisciplina(ds.find((d) => d.id === t?.disciplinaId)?.nome ?? ''));
+    void listarQuestoes().then(setBanco);
+  }, []);
+  // Para não repetir: os assuntos já cobertos pelas questões de alternativas do banco (desta turma).
+  const evitar = useMemo(() => {
+    if (!semRepetir) return [];
+    const ass = assuntosDasQuestoes(banco.filter((q) => q.tipo === 'multipla'));
+    return ass.map((a) => `${a.assunto} (${a.total} ${a.total === 1 ? 'questão' : 'questões'})`);
+  }, [banco, semRepetir]);
+  const pedido = pedidoQuestoesCaso({ temas, quantidade, disciplina, lei: abreviacaoDe(diplomaPrincipal()), evitar });
+  return (
+    <div className="cartao">
+      <p className="ajuda">
+        O Vide monta o pedido; você cola numa IA (Claude, ChatGPT…), copia a resposta e cola em <strong>Colar várias de uma vez</strong>. As questões vêm com explicação, fundamento e
+        assunto, prontas para o jogo, o debate, o treino e as provas (<strong>Arquivos exportáveis</strong>).
+      </p>
+      <div className="campo">
+        <label htmlFor="ia-temas">O que as questões devem cobrir</label>
+        <textarea id="ia-temas" rows={5} value={temas} onChange={(e) => setTemas(e.target.value)} placeholder={'ex.:\nlitisconsórcio necessário e facultativo\nassistência simples\ndenunciação da lide'} />
+      </div>
+      <div className="grade-2">
+        <div className="campo">
+          <label htmlFor="ia-qtd">Quantas questões</label>
+          <input id="ia-qtd" type="number" min={1} max={30} value={quantidade} onChange={(e) => setQuantidade(Number(e.target.value))} />
+        </div>
+        <div className="campo">
+          <label htmlFor="ia-disc">Disciplina</label>
+          <input id="ia-disc" type="text" value={disciplina} onChange={(e) => setDisciplina(e.target.value)} placeholder="ex.: Direito Processual Civil I" />
+        </div>
+      </div>
+      <label className="ajuda" style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+        <input type="checkbox" checked={semRepetir} onChange={(e) => setSemRepetir(e.target.checked)} />
+        Pedir para não repetir os assuntos que já têm questões no banco{evitar.length ? ` (${evitar.length})` : ''}
+      </label>
+      <details style={{ margin: '10px 0' }}>
+        <summary className="ajuda">Ver o pedido</summary>
+        <pre className="mono modelo-questoes">{pedido}</pre>
+      </details>
+      <div className="linha-opcoes">
+        <button
+          className="botao primario"
+          disabled={!temas.trim()}
+          onClick={async () => {
+            try {
+              await navigator.clipboard.writeText(pedido);
+              setCopiado(true);
+            } catch {
+              setCopiado(false);
+            }
+          }}
+        >
+          {copiado ? 'Pedido copiado' : 'Copiar o pedido'}
+        </button>
+        <button className="botao" onClick={aoColar}>
+          Já tenho a resposta: colar
+        </button>
+      </div>
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------------------
 // Adicionar questões (uma a uma ou coladas em lote)
 
 export function AdicionarQuestoes({ aoVer }: { aoVer: () => void }) {
-  const [modo, setModo] = useState<'colar' | 'uma'>('colar');
+  const [modo, setModo] = useState<'colar' | 'uma' | 'ia'>('colar');
   const [texto, setTexto] = useState('');
   const [pasta, setPasta] = useState('');
   const [etiquetas, setEtiquetas] = useState('');
@@ -314,6 +389,9 @@ export function AdicionarQuestoes({ aoVer }: { aoVer: () => void }) {
         <button className={`botao${modo === 'uma' ? ' escuro' : ''}`} onClick={() => setModo('uma')}>
           Escrever uma questão
         </button>
+        <button className={`botao${modo === 'ia' ? ' escuro' : ''}`} onClick={() => setModo('ia')} title="Questões de caso concreto (situação hipotética, quatro alternativas, uma certa), escritas por uma IA">
+          Pedir à IA (caso concreto)
+        </button>
       </div>
       {feito && (
         <div className="aviso">
@@ -333,7 +411,9 @@ export function AdicionarQuestoes({ aoVer }: { aoVer: () => void }) {
           </button>
         </div>
       )}
-      {modo === 'uma' ? (
+      {modo === 'ia' ? (
+        <PedidoIACaso aoColar={() => setModo('colar')} />
+      ) : modo === 'uma' ? (
         <FormQuestao
           aoSalvar={async (q) => {
             await salvarQuestao(q);

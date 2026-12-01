@@ -26,15 +26,19 @@ sejam publicadas de uma vez só, quando o professor autorizar ("pode publicar").
 
 ## Situação
 
-**Pacote 42** aberto em 2026-11-25, a partir da versão 0.57.0 (já publicada).
+**Pacote 43** aberto em 2026-12-01, a partir da versão 0.58.0 (já publicada).
+
+| # | Ideia | Situação |
+|---|---|---|
+| 1 | **Provas no modelo da instituição ("Arquivos exportáveis", no grupo Turma).** (a) **Pedir à IA (caso concreto)**: em Questões › Adicionar questões, um terceiro botão monta o pedido para a IA escrever questões de **caso concreto hipotético, quatro alternativas, uma certa** (temas, quantidade, disciplina e lei principal; pede para não repetir os assuntos que já têm questões no banco), já no formato do "Colar várias de uma vez", com explicação, fundamento e assunto. (b) **Arquivos exportáveis**: escolhe a turma; cada **prova** fica guardada na turma (nome, Grau A/B/C ou nenhum, código da turma na instituição, professor, data, critérios, valor total); as **questões** vêm do banco da disciplina (só as de alternativas), com busca, assunto, "acrescentar todas" e "acrescentar um questionário inteiro", e a ordem se ajusta com ↑↓. As **avaliações formativas** ficam na **disciplina** (título e perguntas) e, em cada prova, marca-se quais aparecem na página "Seleção de avaliação formativa". Opções: **duas versões** (a Versão 2 com as questões em outra ordem e, se marcado, as alternativas embaralhadas; sempre o mesmo sorteio para a mesma prova; chamadas "Versão 1/2" para não confundir com o Grau A) e **folha de respostas** no fim (no gabarito, preenchida). Baixa **prova e gabarito** (correta em verde) de cada versão em **Word e PDF**, um a um ou **tudo num .zip**. Visual: logotipos Uniftec/IBGEN/FTEC, quadro dos Graus, quadro de identificação, questões em duas colunas, "Revisão 00". Duplicar e apagar provas. Junto: a importação de várias questões guarda a ordem do texto colado | Pronta no ramo `pacote` (não publicada) |
+
+## Pacotes anteriores
+
+### Pacote 42 (publicado como 0.58.0 em 2026-11-25)
 
 | # | Ideia | Situação |
 |---|---|---|
 | 1 | **Plano de ensino guardado no Vide (Turmas → botão "Plano de ensino" em cada turma, ao lado do "Plano de aula").** Fica na **disciplina** e serve para todas as turmas dela: carga horária, professor(a), coordenador(a), ementa, competências, habilidades, conteúdo programático (unidades e itens, a numeração 1., 1.1… sai sozinha), estratégias de avaliação com o quadro dos Graus A, B e C, ações para a melhoria da aprendizagem, bibliografia básica e complementar (o que ficar entre ** sai em negrito) e a cidade. Da **turma** vêm o horário, o ano/semestre e a data do documento. As regras de aprovação da instituição (médias, Grau C, 75% de frequência) entram sozinhas. **"Importar do Word"** lê o plano no modelo da instituição (e conserta endereços da internet partidos por espaços no original); **"Baixar Word"** e **"Baixar PDF"** saem no desenho da instituição (cabeçalho com o logotipo, faixas azuis, quadros, assinaturas, "Revisão 00"). Salva sozinho | Publicada (0.58.0) |
-
-**Fechado e publicado como versão 0.58.0.**
-
-## Pacotes anteriores
 
 ### Pacote 41 (publicado como 0.57.0 em 2026-11-25)
 

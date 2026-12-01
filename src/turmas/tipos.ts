@@ -1,6 +1,7 @@
 // Disciplinas e turmas do professor.
 // A disciplina guarda o que se repete todo semestre (conteúdo e lei principal);
 // a turma é a disciplina num semestre (horários, processo, links, resultados, registro).
+import type { AvaliacaoFormativa, Prova } from '../provas/tipos';
 import type { Sincronizavel } from '../dados/modelo';
 
 export interface Disciplina extends Sincronizavel {
@@ -16,6 +17,8 @@ export interface Disciplina extends Sincronizavel {
   planoAula?: PlanoAula;
   /** O que se repete no plano de ensino (ementa, competências, conteúdo, avaliação, bibliografia). */
   planoEnsino?: PlanoEnsino;
+  /** Arquivos exportáveis: avaliações formativas que as provas oferecem ao aluno. */
+  formativas?: AvaliacaoFormativa[];
 }
 
 /** Uma unidade do conteúdo programático ("Etapa postulatória") e os seus itens. */
@@ -104,6 +107,8 @@ export interface Turma extends Sincronizavel {
   calendario?: CalendarioTurma;
   /** Data que vai no fim do plano de ensino ("AAAA-MM-DD"); sem ela, a data de hoje. */
   dataPlanoEnsino?: string;
+  /** Arquivos exportáveis: as provas montadas para esta turma. */
+  provas?: Prova[];
 }
 
 /** O que liga um recurso de conteúdo (material, questão, questionário, caso) às disciplinas. */

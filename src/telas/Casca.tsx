@@ -4,6 +4,7 @@ import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'rea
 import { CamadaAvisos } from '../comum/avisos';
 import {
   IcAjustes,
+  IcDocumento,
   IcTurmas,
   IcBusca,
   IcCasos,
@@ -40,6 +41,8 @@ import { SinalVencidas, useVencidas } from './AlertaOrientacao';
 
 // A orientação só é baixada quando aberta (não pesa na aula).
 const Orientacoes = lazy(() => import('./Orientacoes').then((m) => ({ default: m.Orientacoes })));
+// As provas (e os geradores de Word e PDF) também só são baixados quando abertos.
+const ArquivosExportaveis = lazy(() => import('./ArquivosExportaveis').then((m) => ({ default: m.ArquivosExportaveis })));
 
 interface ItemMenu {
   rota: Rota;
@@ -77,6 +80,7 @@ const GRUPOS: { titulo: string | null; itens: ItemMenu[] }[] = [
       { rota: 'turmas', rotulo: 'Minhas turmas', icone: <IcTurmas /> },
       { rota: 'resultados', rotulo: 'Resultados', icone: <IcResultados /> },
       { rota: 'registro', rotulo: 'Registro das aulas', icone: <IcRegistro /> },
+      { rota: 'exportaveis', rotulo: 'Arquivos exportáveis', icone: <IcDocumento /> },
     ],
   },
   {
@@ -363,7 +367,7 @@ function BarraCelular({ rota }: { rota: Rota }) {
     ['inicio', 'Início', <IcInicio key="i" />, ['inicio', 'aula']],
     ['materiais', 'Biblioteca', <IcPasta key="b" />, ['leis', 'materiais']],
     ['questoes', 'Atividades', <IcPerguntas key="q" />, ['questoes', 'casos', 'processos', 'links']],
-    ['turmas', 'Turma', <IcTurmas key="t" />, ['turmas', 'resultados', 'registro']],
+    ['turmas', 'Turma', <IcTurmas key="t" />, ['turmas', 'resultados', 'registro', 'exportaveis']],
     ['orientacoes', 'Orientação', <IcOrientacao key="o" />, ['orientacoes']],
   ];
   return (
@@ -457,6 +461,11 @@ export function Casca() {
           )}
           {rota === 'ajustes' && <Ajustes key={chave} />}
           {rota === 'turmas' && <MinhasTurmas key={chave} />}
+          {rota === 'exportaveis' && (
+            <Suspense fallback={<p className="ajuda pagina">Carregando…</p>}>
+              <ArquivosExportaveis key={chave} />
+            </Suspense>
+          )}
           {rota === 'orientacoes' && (
             <Suspense fallback={<p className="ajuda pagina">Carregando…</p>}>
               <Orientacoes key={chave} />
