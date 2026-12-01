@@ -30,7 +30,9 @@ sejam publicadas de uma vez só, quando o professor autorizar ("pode publicar").
 
 | # | Ideia | Situação |
 |---|---|---|
-| 1 | **Correção: nas "Questões para debate", questões longas cortavam as últimas alternativas** (na tela do professor e no projetor). A letra agora diminui sozinha até caber o enunciado, todas as alternativas e a resposta, como já acontecia no Jogo de perguntas | No pacote |
+| 1 | **Correção: nas "Questões para debate", questões longas cortavam as últimas alternativas** (na tela do professor e no projetor). A letra agora diminui sozinha até caber o enunciado, todas as alternativas e a resposta, como já acontecia no Jogo de perguntas | Publicada (0.60.0) |
+
+**Fechado e publicado como versão 0.60.0.**
 
 ## Pacotes anteriores
 
