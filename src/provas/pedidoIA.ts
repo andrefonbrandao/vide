@@ -33,6 +33,7 @@ ${p.temas.trim() || '(o conteúdo da disciplina)'}
 COMO CADA QUESTÃO DEVE SER:
 - Um caso concreto hipotético curto (3 a 6 linhas), com personagens de nomes comuns e inventados, que termina com "Sobre o caso, assinale a alternativa correta:".
 - Quatro alternativas (A a D), só uma correta. As erradas devem ser plausíveis: erros que um aluno comete de verdade (confundir institutos parecidos, trocar a regra pela exceção, aplicar requisito inexistente), não absurdos.
+- Evite, como critério de distinção entre alternativas certas e erradas, minúcias sobre o texto literal da lei (por exemplo, se determinado prazo é de 5 ou de 10 dias na previsão legal). Confira maior peso à compreensão dos institutos processuais tratados na questão.
 - Alternativas com tamanho parecido. Sem "todas as anteriores", "nenhuma das anteriores" ou referência a outra alternativa (a ordem das alternativas pode ser embaralhada).
 - A resposta correta deve variar de letra ao longo das questões.
 - Distribua as questões pelos temas acima; não repita o mesmo ponto.

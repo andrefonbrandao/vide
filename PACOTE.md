@@ -26,15 +26,19 @@ sejam publicadas de uma vez só, quando o professor autorizar ("pode publicar").
 
 ## Situação
 
-**Pacote 44** aberto em 2026-12-01, a partir da versão 0.59.0 (já publicada).
+**Pacote 45** aberto em 2026-12-02, a partir da versão 0.60.0 (já publicada).
+
+| # | Ideia | Situação |
+|---|---|---|
+| 1 | **Pedido à IA (questões de caso concreto): nova instrução.** O pedido agora diz à IA para não usar minúcias do texto literal da lei (por exemplo, se um prazo é de 5 ou de 10 dias) como o que separa a alternativa certa das erradas, e para dar mais peso à compreensão dos institutos processuais tratados na questão | No pacote |
+
+## Pacotes anteriores
+
+### Pacote 44 (publicado como 0.60.0 em 2026-12-01)
 
 | # | Ideia | Situação |
 |---|---|---|
 | 1 | **Correção: nas "Questões para debate", questões longas cortavam as últimas alternativas** (na tela do professor e no projetor). A letra agora diminui sozinha até caber o enunciado, todas as alternativas e a resposta, como já acontecia no Jogo de perguntas | Publicada (0.60.0) |
-
-**Fechado e publicado como versão 0.60.0.**
-
-## Pacotes anteriores
 
 ### Pacote 43 (publicado como 0.59.0 em 2026-12-01)
 

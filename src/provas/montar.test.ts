@@ -99,6 +99,8 @@ describe('pedido para a IA', () => {
     expect(p).toContain('litisconsórcio\nassistência');
     expect(p).toContain('Sobre o caso, assinale a alternativa correta:');
     expect(p).not.toContain('NÃO REPITA');
+    expect(p).toContain('minúcias sobre o texto literal da lei');
+    expect(p).toContain('compreensão dos institutos processuais');
     expect(p).toContain('Resposta: B');
   });
 
