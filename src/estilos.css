@@ -2063,3 +2063,9 @@ body:has(.ori-foco) .avisos-rapidos { bottom: 84px; }
 .exp-banco summary { cursor: pointer; }
 .exp-alts { margin: 6px 0; padding-left: 22px; }
 .exp-correta { background: #dff3d5; border-radius: 4px; }
+/* Debate: a resposta só na tela do professor */
+.deb-alt.gabarito { outline: 0.3cqw dashed #3d7a5c; outline-offset: 0.2cqw; }
+.deb-gabarito { margin-left: auto; flex: none; align-self: center; font-size: 0.55em; font-weight: 800; color: #3d7a5c; background: #e3f3ea; border-radius: 99px; padding: 0.15em 0.6em; white-space: nowrap; }
+.deb-cola { border: 1px dashed #3d7a5c; background: #f3faf6; border-radius: 10px; padding: 8px 12px; }
+.deb-cola p { margin: 4px 0 0; }
+.deb-cola-rotulo { font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: #3d7a5c; }

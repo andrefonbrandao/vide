@@ -4,7 +4,8 @@ import type { TelaDebate } from '../debate/apresentador';
 import { LETRAS } from '../jogo/tipos';
 import { Cabe } from './JogoTela';
 
-export function DebateTela({ tela, aoRiscar }: { tela: TelaDebate; aoRiscar?: (i: number) => void }) {
+/** gabarito: marca a alternativa correta antes de revelar (só na prévia do professor, nunca no projetor). */
+export function DebateTela({ tela, aoRiscar, gabarito }: { tela: TelaDebate; aoRiscar?: (i: number) => void; gabarito?: boolean }) {
   if (tela.fim)
     return (
       <div className="jogo-tela deb deb-fim">
@@ -50,12 +51,14 @@ export function DebateTela({ tela, aoRiscar }: { tela: TelaDebate; aoRiscar?: (i
               {q.alternativas.map((a, k) => {
                 const certa = tela.revelada && k === q.correta;
                 const riscada = tela.riscadas.includes(k);
-                const classe = `deb-alt${riscada ? ' riscada' : ''}${certa ? ' certa' : ''}${tela.revelada && !certa ? ' apagada' : ''}${aoRiscar ? ' clicavel' : ''}`;
+                const marcada = gabarito && !tela.revelada && k === q.correta;
+                const classe = `deb-alt${riscada ? ' riscada' : ''}${certa ? ' certa' : ''}${marcada ? ' gabarito' : ''}${tela.revelada && !certa ? ' apagada' : ''}${aoRiscar ? ' clicavel' : ''}`;
                 return (
                   <li key={k} className={classe} onClick={aoRiscar ? () => aoRiscar(k) : undefined} title={aoRiscar ? (riscada ? 'Desfazer o risco' : 'Riscar (a turma descartou)') : undefined}>
                     <span className="deb-letra">{q.tipo === 'vf' ? (k === 0 ? 'V' : 'F') : (LETRAS[k] ?? String.fromCharCode(65 + k))}</span>
                     <span className="deb-alt-texto">{a}</span>
                     {certa && <span className="deb-check">✓</span>}
+                    {marcada && <span className="deb-gabarito">correta · só você vê</span>}
                   </li>
                 );
               })}

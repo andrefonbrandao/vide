@@ -34,21 +34,21 @@ export function PainelDebate({ ctl }: { ctl: ControladorAula }) {
       </div>
       <div className="previa-jogo">
         <div className="jogo-quadro">
-          <DebateTela tela={tela} aoRiscar={!tela.fim && q.tipo !== 'conceito' ? (i) => d.riscar(i) : undefined} />
+          <DebateTela tela={tela} gabarito aoRiscar={!tela.fim && q.tipo !== 'conceito' ? (i) => d.riscar(i) : undefined} />
         </div>
       </div>
       <div className="painel-jogo-acoes">
-        <button className="botao" onClick={() => d.voltar()} disabled={tela.indice === 0 && !tela.fim} title="Volta à questão anterior (seta para a esquerda)">
-          ‹ Anterior
+        <button
+          className="botao"
+          onClick={() => d.voltar()}
+          disabled={tela.indice === 0 && !tela.fim && !tela.revelada}
+          title={tela.revelada && !tela.fim ? 'Esconde a resposta e volta ao enunciado (seta para a esquerda)' : 'Volta à questão anterior (seta para a esquerda)'}
+        >
+          {tela.revelada && !tela.fim ? '‹ Esconder a resposta' : '‹ Anterior'}
         </button>
         {rotulo && (
           <button className="botao primario" onClick={() => d.avancar()}>
             {rotulo}
-          </button>
-        )}
-        {tela.revelada && !tela.fim && (
-          <button className="botao" onClick={() => d.ocultarResposta()} title="Esconde a resposta para retomar a discussão">
-            Esconder a resposta
           </button>
         )}
         {tela.revelada && !tela.fim && q.fundamento && (
@@ -63,8 +63,8 @@ export function PainelDebate({ ctl }: { ctl: ControladorAula }) {
       </div>
       {msg && <p className="digitar-msg erro">{msg}</p>}
       {!tela.revelada && !tela.fim && (
-        <details className="consulta-cola">
-          <summary>Ver a resposta (só na sua tela)</summary>
+        <div className="deb-cola">
+          <span className="deb-cola-rotulo">Resposta · só na sua tela</span>
           <p>
             {q.tipo === 'conceito' ? (
               <>
@@ -77,11 +77,12 @@ export function PainelDebate({ ctl }: { ctl: ControladorAula }) {
             )}
             {q.fundamento && <span className="ajuda"> · Fundamento: {q.fundamento}</span>}
           </p>
-        </details>
+          {q.explicacao && <p className="ajuda">{q.explicacao}</p>}
+        </div>
       )}
       <p className="ajuda" style={{ margin: 0 }}>
         {q.tipo === 'conceito' ? 'Enter, clique ou o passador mostram a próxima dica e depois o conceito' : 'Clique numa alternativa para riscá-la (a turma descartou); clique de novo para desfazer'} · seta para a
-        esquerda volta.
+        esquerda volta (com a resposta à mostra, volta ao enunciado).
       </p>
     </section>
   );

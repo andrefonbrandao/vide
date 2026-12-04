@@ -32,12 +32,19 @@ test('questões para debate: riscar, revelar, dicas, anterior/próxima e fim', (
   expect(rotuloAvancarDebate(d.obter().tela!)).toBe('Revelar o conceito');
   d.avancar();
   expect(rotuloAvancarDebate(d.obter().tela!)).toBe('Terminar');
-  // Voltar: a questão anterior continua como estava (riscos e resposta revelada).
+  // Voltar com a resposta à mostra: esconde a resposta e volta ao enunciado (as dicas ficam).
+  d.voltar();
+  t = d.obter().tela!;
+  expect(t.indice).toBe(1);
+  expect(t.revelada).toBe(false);
+  expect(t.dicasVisiveis).toBe(3);
+  // Voltar de novo: a questão anterior, como estava (riscos e resposta revelada).
   d.voltar();
   t = d.obter().tela!;
   expect(t.indice).toBe(0);
   expect(t.riscadas).toEqual([0]);
   expect(t.revelada).toBe(true);
+  d.avancar();
   d.avancar();
   d.avancar();
   expect(d.obter().tela!.fim).toBe(true);

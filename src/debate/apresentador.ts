@@ -128,11 +128,12 @@ class Debate {
     this.mostrar(t.indice);
   }
 
-  /** Volta à questão anterior (ou sai da tela de fim). */
+  /** Volta: com a resposta à mostra, esconde-a (volta ao enunciado); senão, vai à questão anterior (ou sai da tela de fim). */
   voltar(): void {
     const t = this.estado.tela;
     if (!t) return;
     if (t.fim) return this.mostrar(t.indice);
+    if (t.revelada) return this.ocultarResposta();
     if (t.indice > 0) this.mostrar(t.indice - 1);
   }
 
