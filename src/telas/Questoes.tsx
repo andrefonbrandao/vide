@@ -576,10 +576,10 @@ export function ListaQuestoes({ aoAdicionar, secaoFixa }: { aoAdicionar: () => v
   // Seção aberta (lembrada enquanto a aba do navegador estiver aberta). Começa no início.
   const [secaoLida, setSecaoEstado] = useState<SecaoQuestoes>(() => {
     try {
-      const s = (sessionStorage.getItem(CHAVE_SECAO) as SecaoQuestoes) || 'inicio';
-      return s === 'resultados' ? 'inicio' : s;
+      const s = (sessionStorage.getItem(CHAVE_SECAO) as SecaoQuestoes) || 'banco';
+      return s === 'resultados' || s === 'inicio' ? 'banco' : s;
     } catch {
-      return 'inicio';
+      return 'banco';
     }
   });
   const secao = secaoFixa ?? secaoLida;
@@ -603,7 +603,16 @@ export function ListaQuestoes({ aoAdicionar, secaoFixa }: { aoAdicionar: () => v
     }
     window.scrollTo({ top: 0 });
   };
-  const [editandoQz, setEditandoQz] = useState<Questionario | 'novo' | null>(null);
+  // Atalho "Adicionar › Novo questionário": já abre o editor.
+  const [editandoQz, setEditandoQz] = useState<Questionario | 'novo' | null>(() => {
+    try {
+      const v = sessionStorage.getItem('vide.novoQuestionario') === '1';
+      sessionStorage.removeItem('vide.novoQuestionario');
+      return v ? 'novo' : null;
+    } catch {
+      return null;
+    }
+  });
   const [editandoQ, setEditandoQ] = useState<Questao | null>(null);
   const [busca, setBusca] = useState('');
   const [assunto, setAssunto] = useState<string | null>(null);
@@ -621,7 +630,6 @@ export function ListaQuestoes({ aoAdicionar, secaoFixa }: { aoAdicionar: () => v
     <nav className="secoes-questoes" aria-label="Seções de questões">
       {(
         [
-          ['inicio', 'Início'],
           ['banco', `Questões (${questoes.length})`],
           ['questionarios', `Questionários (${questionarios.length})`],
           ['treinos', 'Treinos em casa'],
@@ -633,70 +641,6 @@ export function ListaQuestoes({ aoAdicionar, secaoFixa }: { aoAdicionar: () => v
       ))}
     </nav>
   );
-
-  if (secao === 'inicio') {
-    return (
-      <>
-        {nav}
-        {vazio && (
-          <div className="vazio-guia">
-            <Figura id="h3" expressao="duvida" className="vazio-guia-figura" />
-            <div>
-              <h2>Nenhuma questão ainda</h2>
-              <p className="ajuda">Escreva uma questão ou cole várias de uma vez (inclusive as que uma IA preparar). Depois elas servem para o jogo em sala, a forca e o treino em casa.</p>
-              <button className="botao escuro" onClick={aoAdicionar}>
-                Adicionar questões
-              </button>
-            </div>
-          </div>
-        )}
-        <h2>O que você quer fazer?</h2>
-        <div className="atalhos-questoes">
-          <button
-            className="atalho-questoes destaque"
-            disabled={vazio}
-            onClick={() => {
-              setSecao('treinos');
-              setCriarTreino(true);
-            }}
-          >
-            <strong>Novo treino em casa</strong>
-            <span>Gerar um link e um QR code com um grupo de questões para os alunos treinarem sozinhos.</span>
-          </button>
-          <button className="atalho-questoes" onClick={aoAdicionar}>
-            <strong>Adicionar questões</strong>
-            <span>Escrever uma questão ou colar várias de uma vez (múltipla escolha, V/F ou "Adivinhe o conceito").</span>
-          </button>
-          <button
-            className="atalho-questoes"
-            disabled={vazio}
-            onClick={() => {
-              setSecao('questionarios');
-              setEditandoQz('novo');
-            }}
-          >
-            <strong>Novo questionário</strong>
-            <span>Montar uma sequência de questões para um jogo em sala ou um treino.</span>
-          </button>
-        </div>
-        <p className="ajuda">
-          Para um <strong>jogo em sala</strong> (os alunos respondendo pelo celular), vá na <strong>Aula</strong> e clique em <strong>Atividades</strong>.
-        </p>
-        <div className="resumo-questoes">
-          <button onClick={() => setSecao('banco')}>
-            <strong>{questoes.length}</strong> {questoes.length === 1 ? 'questão' : 'questões'} no banco
-          </button>
-          <button onClick={() => setSecao('questionarios')}>
-            <strong>{questionarios.length}</strong> {questionarios.length === 1 ? 'questionário' : 'questionários'}
-          </button>
-          <button onClick={() => setSecao('treinos')}>links de treino em casa</button>
-          <button onClick={() => setSecao('resultados')}>
-            <strong>{resultados.length}</strong> {resultados.length === 1 ? 'resultado de jogo' : 'resultados de jogos'}
-          </button>
-        </div>
-      </>
-    );
-  }
 
   return (
     <>
@@ -757,13 +701,17 @@ export function ListaQuestoes({ aoAdicionar, secaoFixa }: { aoAdicionar: () => v
 
       {secao === 'banco' && (
       <>
-      <h2>Banco de questões ({questoes.length})</h2>
-      {!editandoQ && (
-        <p>
-          <button className="botao" onClick={aoAdicionar}>
-            + Adicionar questões
-          </button>
-        </p>
+      {vazio && !editandoQ && (
+        <div className="vazio-guia">
+          <Figura id="h3" expressao="duvida" className="vazio-guia-figura" />
+          <div>
+            <h2>Nenhuma questão ainda</h2>
+            <p className="ajuda">Escreva uma questão, cole várias de uma vez ou peça a uma IA. Depois elas servem para o jogo em sala, a forca, as Questões para debate e o treino em casa.</p>
+            <button className="botao escuro" onClick={aoAdicionar}>
+              Adicionar questões
+            </button>
+          </div>
+        </div>
       )}
       {editandoQ ? (
         <FormQuestao

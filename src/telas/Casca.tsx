@@ -4,7 +4,6 @@ import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'rea
 import { CamadaAvisos } from '../comum/avisos';
 import {
   IcAjustes,
-  IcDocumento,
   IcTurmas,
   IcBusca,
   IcCasos,
@@ -17,10 +16,9 @@ import {
   IcPerguntas,
   IcProcesso,
   IcProjecao,
-  IcRegistro,
-  IcResultados,
 } from '../comum/Icones';
 import { Logo } from '../comum/Logo';
+import { MenuMais } from '../comum/MenuMais';
 import { acaoDaNavegacao, irPara, useRota, type Acao, type Rota } from '../comum/navegacao';
 import { SecaoLeis, SecaoTestes } from './Acervo';
 import { Aula } from './Aula';
@@ -28,7 +26,6 @@ import { Busca } from './Busca';
 import { Casos } from './Casos';
 import { Figura } from './ConsultaTela';
 import { Inicio } from './Inicio';
-import { LinksTurma } from './LinksTurma';
 import { AdicionarMaterial, ListaMateriais } from './Materiais';
 import { BotaoDrive } from './PainelDrive';
 import { Processos } from './Processos';
@@ -44,50 +41,53 @@ const Orientacoes = lazy(() => import('./Orientacoes').then((m) => ({ default: m
 // As provas (e os geradores de Word e PDF) também só são baixados quando abertos.
 const ArquivosExportaveis = lazy(() => import('./ArquivosExportaveis').then((m) => ({ default: m.ArquivosExportaveis })));
 
-interface ItemMenu {
+interface Secao {
+  /** Página que abre ao clicar na seção. */
   rota: Rota;
   rotulo: string;
   icone: ReactNode;
+  /** As páginas da seção, que aparecem como abas no alto (quando há mais de uma). */
+  abas: { rota: Rota; rotulo: string }[];
 }
 
-const GRUPOS: { titulo: string | null; itens: ItemMenu[] }[] = [
+/** A barra lateral: poucas seções; as páginas de cada uma viram abas no alto. */
+const SECOES: Secao[] = [
+  { rota: 'inicio', rotulo: 'Início', icone: <IcInicio />, abas: [{ rota: 'inicio', rotulo: 'Início' }] },
+  { rota: 'aula', rotulo: 'Aula', icone: <IcProjecao />, abas: [{ rota: 'aula', rotulo: 'Aula' }] },
   {
-    titulo: null,
-    itens: [
-      { rota: 'inicio', rotulo: 'Início', icone: <IcInicio /> },
-      { rota: 'aula', rotulo: 'Aula', icone: <IcProjecao /> },
+    rota: 'leis',
+    rotulo: 'Biblioteca',
+    icone: <IcLei />,
+    abas: [
+      { rota: 'leis', rotulo: 'Leis' },
+      { rota: 'materiais', rotulo: 'Materiais' },
     ],
   },
   {
-    titulo: 'Biblioteca',
-    itens: [
-      { rota: 'leis', rotulo: 'Leis', icone: <IcLei /> },
-      { rota: 'materiais', rotulo: 'Materiais', icone: <IcPasta /> },
+    rota: 'questoes',
+    rotulo: 'Atividades',
+    icone: <IcPerguntas />,
+    abas: [
+      { rota: 'questoes', rotulo: 'Questões' },
+      { rota: 'casos', rotulo: 'Casos' },
+      { rota: 'processos', rotulo: 'Processos' },
     ],
   },
   {
-    titulo: 'Atividades',
-    itens: [
-      { rota: 'questoes', rotulo: 'Questões', icone: <IcPerguntas /> },
-      { rota: 'casos', rotulo: 'Casos', icone: <IcCasos /> },
-      { rota: 'processos', rotulo: 'Processos', icone: <IcProcesso /> },
-      { rota: 'links', rotulo: 'Links da turma', icone: <IcLink /> },
+    rota: 'turmas',
+    rotulo: 'Turmas',
+    icone: <IcTurmas />,
+    abas: [
+      { rota: 'turmas', rotulo: 'Minhas turmas' },
+      { rota: 'resultados', rotulo: 'Resultados' },
+      { rota: 'registro', rotulo: 'Registro das aulas' },
+      { rota: 'exportaveis', rotulo: 'Arquivos exportáveis' },
     ],
   },
-  {
-    titulo: 'Turma',
-    itens: [
-      { rota: 'turmas', rotulo: 'Minhas turmas', icone: <IcTurmas /> },
-      { rota: 'resultados', rotulo: 'Resultados', icone: <IcResultados /> },
-      { rota: 'registro', rotulo: 'Registro das aulas', icone: <IcRegistro /> },
-      { rota: 'exportaveis', rotulo: 'Arquivos exportáveis', icone: <IcDocumento /> },
-    ],
-  },
-  {
-    titulo: 'Orientação',
-    itens: [{ rota: 'orientacoes', rotulo: 'Orientandos', icone: <IcOrientacao /> }],
-  },
+  { rota: 'orientacoes', rotulo: 'Orientandos', icone: <IcOrientacao />, abas: [{ rota: 'orientacoes', rotulo: 'Orientandos' }] },
 ];
+
+const secaoDe = (rota: Rota) => SECOES.find((s) => s.abas.some((a) => a.rota === rota));
 
 /** Itens do "+ Criar". */
 const CRIAR: { rota: Rota; acao: Acao; rotulo: string; desc: string; icone: ReactNode; cor: string }[] = [
@@ -150,7 +150,6 @@ function PaginaLeis({ acao }: { acao: Acao | null }) {
   const [importando, setImportando] = useState(acao === 'nova-lei');
   return (
     <Pagina
-      caminho="Biblioteca"
       titulo="Leis"
       descricao="As leis do acervo, para projetar e citar na aula. Ficam neste computador e no seu Google Drive."
       acoes={!importando && <BotaoAcao principal onClick={() => setImportando(true)}>Importar lei</BotaoAcao>}
@@ -164,7 +163,6 @@ function PaginaMateriais({ acao }: { acao: Acao | null }) {
   const [adicionando, setAdicionando] = useState(acao === 'novo-material');
   return (
     <Pagina
-      caminho="Biblioteca"
       titulo="Materiais"
       filtravel
       descricao="Slides e PDFs para projetar na aula."
@@ -177,25 +175,46 @@ function PaginaMateriais({ acao }: { acao: Acao | null }) {
 
 function PaginaQuestoes({ acao }: { acao: Acao | null }) {
   const [adicionando, setAdicionando] = useState(acao === 'novas-questoes');
-  useState(() => {
-    if (acao === 'novo-treino') {
-      try {
-        sessionStorage.setItem('vide.secaoQuestoes', 'treinos');
-        sessionStorage.setItem('vide.criarTreino', '1');
-      } catch {
-        /* ignore */
-      }
+  const [chave, setChave] = useState(0);
+  /** Abre a lista numa seção, já com um formulário aberto (questionário ou treino). */
+  const abrirEm = (secao: 'questionarios' | 'treinos', marca: string) => {
+    try {
+      sessionStorage.setItem('vide.secaoQuestoes', secao);
+      sessionStorage.setItem(marca, '1');
+    } catch {
+      /* ignore */
     }
+    setAdicionando(false);
+    setChave((n) => n + 1);
+  };
+  useState(() => {
+    if (acao === 'novo-treino') abrirEm('treinos', 'vide.criarTreino');
   });
   return (
     <Pagina
-      caminho="Atividades"
       titulo="Questões"
       filtravel
       descricao="Questões e questionários para os jogos em sala e os treinos em casa."
-      acoes={!adicionando && <BotaoAcao principal onClick={() => setAdicionando(true)}>Adicionar questões</BotaoAcao>}
+      acoes={
+        !adicionando && (
+          <MenuMais
+            classe="botao com-icone escuro"
+            titulo="Adicionar"
+            rotulo={
+              <>
+                <IcMais tamanho={18} /> Adicionar <span className="seta-menu">▾</span>
+              </>
+            }
+            opcoes={[
+              { rotulo: 'Questões', desc: 'escrever, colar várias ou pedir à IA', aoClicar: () => setAdicionando(true) },
+              { rotulo: 'Questionário', desc: 'uma sequência de questões para um jogo', aoClicar: () => abrirEm('questionarios', 'vide.novoQuestionario') },
+              { rotulo: 'Treino em casa', desc: 'link e QR para a turma treinar', aoClicar: () => abrirEm('treinos', 'vide.criarTreino') },
+            ]}
+          />
+        )
+      }
     >
-      {adicionando ? <AdicionarQuestoes aoVer={() => setAdicionando(false)} /> : <ListaQuestoes aoAdicionar={() => setAdicionando(true)} />}
+      {adicionando ? <AdicionarQuestoes aoVer={() => setAdicionando(false)} /> : <ListaQuestoes key={chave} aoAdicionar={() => setAdicionando(true)} />}
     </Pagina>
   );
 }
@@ -220,7 +239,7 @@ function PaginaCasos({ acao }: { acao: Acao | null }) {
     }
   });
   return (
-    <Pagina caminho="Atividades" titulo="Casos" filtravel descricao="Casos com personagens para o jogo Consulta e para o treino em casa." acoes={<BotaoAcao principal onClick={abrirAdicionar}>Adicionar casos</BotaoAcao>}>
+    <Pagina titulo="Casos" filtravel descricao="Casos com personagens para o jogo Consulta e para o treino em casa." acoes={<BotaoAcao principal onClick={abrirAdicionar}>Adicionar casos</BotaoAcao>}>
       <Casos key={chave} />
     </Pagina>
   );
@@ -230,7 +249,6 @@ function PaginaProcessos({ acao }: { acao: Acao | null }) {
   const [pedido, setPedido] = useState<{ acao: Acao | null; n: number }>({ acao, n: 0 });
   return (
     <Pagina
-      caminho="Atividades"
       titulo="Processos da turma"
       filtravel
       descricao="Processos fictícios que a turma acompanha ao longo do semestre."
@@ -267,10 +285,10 @@ function Ajustes() {
           </button>
         </div>
       </section>
-      <section className="ajustes-bloco">
-        <h2>Conferência e testes</h2>
+      <details className="ajustes-bloco ajustes-avancado">
+        <summary>Avançado · conferência das leis e teste do detector</summary>
         <SecaoTestes />
-      </section>
+      </details>
       <p className="ajuda">Vide · versão {__VERSAO__.replace(/\.0$/, '')} (protótipo de teste)</p>
     </Pagina>
   );
@@ -278,6 +296,7 @@ function Ajustes() {
 
 function BarraLateral({ rota, recolhida }: { rota: Rota; recolhida: boolean }) {
   const vencidas = useVencidas();
+  const atual = secaoDe(rota);
   return (
     <aside className={`lateral${recolhida ? ' recolhida' : ''}`} aria-label="Seções do Vide" data-ui>
       <button className="lateral-logo" onClick={() => irPara('inicio')} aria-label="Início">
@@ -285,54 +304,52 @@ function BarraLateral({ rota, recolhida }: { rota: Rota; recolhida: boolean }) {
       </button>
       <SeletorTurma recolhido={recolhida} />
       <nav className="lateral-nav">
-        {GRUPOS.map((g, i) => (
-          <div key={i} className="lateral-grupo">
-            {g.titulo && !recolhida && <div className="lateral-titulo">{g.titulo}</div>}
-            {recolhida && i > 0 && <div className="lateral-separador" />}
-            {g.itens.map((it) => (
-              <a
-                key={it.rota}
-                href={`#${it.rota}`}
-                className="lateral-item"
-                aria-current={rota === it.rota ? 'page' : undefined}
-                title={recolhida ? it.rotulo : undefined}
-                onClick={(e) => {
-                  // Clicar na página em que já está: volta ao começo dela.
-                  e.preventDefault();
-                  irPara(it.rota);
-                }}
-              >
-                {it.icone}
-                {!recolhida && <span>{it.rotulo}</span>}
-                {it.rota === 'orientacoes' && <SinalVencidas n={vencidas} ponto={recolhida} />}
-              </a>
-            ))}
-          </div>
+        {SECOES.map((it) => (
+          <a
+            key={it.rota}
+            href={`#${it.rota}`}
+            className="lateral-item"
+            aria-current={atual === it ? 'page' : undefined}
+            title={recolhida ? it.rotulo : undefined}
+            onClick={(e) => {
+              // Clicar na página em que já está: volta ao começo dela.
+              e.preventDefault();
+              irPara(it.rota);
+            }}
+          >
+            {it.icone}
+            {!recolhida && <span>{it.rotulo}</span>}
+            {it.rota === 'orientacoes' && <SinalVencidas n={vencidas} ponto={recolhida} />}
+          </a>
         ))}
       </nav>
       <div className="lateral-rodape">
-        <a href="#ajustes" className="lateral-item" aria-current={rota === 'ajustes' ? 'page' : undefined} title={recolhida ? 'Ajustes' : undefined}>
+        <a
+          href="#ajustes"
+          className="lateral-item"
+          aria-current={rota === 'ajustes' ? 'page' : undefined}
+          title={recolhida ? 'Ajustes' : undefined}
+          onClick={(e) => (e.preventDefault(), irPara('ajustes'))}
+        >
           <IcAjustes />
           {!recolhida && <span>Ajustes</span>}
         </a>
-        {!recolhida && (
-          <div className="lateral-drive">
-            <BotaoDrive />
-          </div>
-        )}
+        {/* O Google Drive: a nuvem com a luz da situação (verde: sincronizado). */}
+        <span className="lateral-drive">
+          <BotaoDrive compacto />
+        </span>
       </div>
     </aside>
   );
 }
 
-/** Barra de baixo no celular. */
-/** No celular, a barra lateral some: estas abas levam às outras páginas do mesmo grupo. */
+/** As páginas da seção aberta, como abas no alto (no computador e no celular). */
 function AbasGrupo({ rota }: { rota: Rota }) {
-  const grupo = GRUPOS.find((g) => g.titulo && g.itens.some((i) => i.rota === rota));
-  if (!grupo || grupo.itens.length < 2) return null;
+  const secao = secaoDe(rota);
+  if (!secao || secao.abas.length < 2) return null;
   return (
-    <nav className="abas-grupo" aria-label={grupo.titulo ?? ''} data-ui>
-      {grupo.itens.map((i) => (
+    <nav className="abas-grupo" aria-label={secao.rotulo} data-ui>
+      {secao.abas.map((i) => (
         <a key={i.rota} href={`#${i.rota}`} aria-current={i.rota === rota ? 'page' : undefined} onClick={(e) => (e.preventDefault(), irPara(i.rota))}>
           {i.rotulo}
         </a>
@@ -366,8 +383,8 @@ function BarraCelular({ rota }: { rota: Rota }) {
     // a Orientação ocupa o lugar da Aula na barra.
     ['inicio', 'Início', <IcInicio key="i" />, ['inicio', 'aula']],
     ['materiais', 'Biblioteca', <IcPasta key="b" />, ['leis', 'materiais']],
-    ['questoes', 'Atividades', <IcPerguntas key="q" />, ['questoes', 'casos', 'processos', 'links']],
-    ['turmas', 'Turma', <IcTurmas key="t" />, ['turmas', 'resultados', 'registro', 'exportaveis']],
+    ['questoes', 'Atividades', <IcPerguntas key="q" />, ['questoes', 'casos', 'processos']],
+    ['turmas', 'Turmas', <IcTurmas key="t" />, ['turmas', 'resultados', 'registro', 'exportaveis']],
     ['orientacoes', 'Orientação', <IcOrientacao key="o" />, ['orientacoes']],
   ];
   return (
@@ -448,14 +465,13 @@ export function Casca() {
           {rota === 'questoes' && <PaginaQuestoes key={chave} acao={a} />}
           {rota === 'casos' && <PaginaCasos key={chave} acao={a} />}
           {rota === 'processos' && <PaginaProcessos key={chave} acao={a} />}
-          {rota === 'links' && <LinksTurma key={chave} />}
           {rota === 'resultados' && (
-            <Pagina key={chave} caminho="Turma" titulo="Resultados" filtravel descricao="Os números de cada jogo, sem nomes de alunos.">
+            <Pagina key={chave} titulo="Resultados" filtravel descricao="Os números de cada jogo, sem nomes de alunos.">
               <ListaQuestoes aoAdicionar={() => irPara('questoes', 'novas-questoes')} secaoFixa="resultados" />
             </Pagina>
           )}
           {rota === 'registro' && (
-            <Pagina key={chave} caminho="Turma" titulo="Registro das aulas" filtravel descricao="Cada aula vira uma sessão, com a transcrição e o que foi projetado.">
+            <Pagina key={chave} titulo="Registro das aulas" filtravel descricao="Cada aula vira uma sessão, com a transcrição e o que foi projetado.">
               <Registro />
             </Pagina>
           )}

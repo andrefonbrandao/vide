@@ -3,6 +3,7 @@
 // Com material (slides/PDF): roda = passa as páginas; clique esquerdo = projeta o
 // candidato mais recente (ou clique direto num candidato).
 // Sempre: clique direito = recolhe o artigo; clique na roda = a roda passa a rolar o artigo.
+import { MenuMais } from '../comum/MenuMais';
 import { compararVersao } from '../comum/versao';
 import { avisar, confirmar } from '../comum/avisos';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
@@ -10,7 +11,7 @@ import { controlador, type EstadoAula } from './controlador';
 import { PainelMaterial } from './PainelMaterial';
 import { importarMaterial } from '../material/documento';
 import { SeletorMaterial, marcarUsado } from './Materiais';
-import { IcPerguntas, IcMicrofone, IcNovaSessao, IcPausa, IcPin, IcSair, IcTelaCheia } from '../comum/Icones';
+import { IcPerguntas, IcMicrofone, IcPausa, IcPin, IcSair, IcTelaCheia } from '../comum/Icones';
 import { PareamentoCelular } from './PareamentoCelular';
 import { Folha } from './Projecao';
 import { IniciarJogo, PainelJogo, useJogo } from './PainelJogo';
@@ -328,7 +329,8 @@ export function Aula({ ativa }: { ativa: boolean }) {
               Microfone do celular: {TEXTO_STATUS[e.remoto.vozCelular].toLowerCase()}
               {e.remoto.vozCelularDetalhe && e.remoto.vozCelular !== 'ouvindo' ? ` — ${e.remoto.vozCelularDetalhe}` : ''}
             </span>
-          ) : (
+          ) : e.status === 'parado' && !e.statusDetalhe ? null : (
+            // Com a escuta desligada (e sem problema), o próprio botão "Iniciar escuta" já diz a situação.
             <span className={`pilula ${classeStatus(e.status)}`} title={e.statusDetalhe}>
               <span className="luz" />
               {TEXTO_STATUS[e.status]}
@@ -560,36 +562,30 @@ export function Aula({ ativa }: { ativa: boolean }) {
         <button className="botao com-icone" onClick={() => ctl.marcar()} title="Anota no registro de teste que algo deu errado aqui (tecla M)">
           <IcPin /> Registrar momento
         </button>
-        <button
-          className="botao com-icone"
-          title={`Limpa a tela e começa uma nova sessão no registro (a anterior fica guardada). Sessão atual iniciada às ${new Date(e.sessaoInicio).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}.`}
-          onClick={() =>
-            void confirmar({ titulo: 'Começar uma nova sessão?', texto: 'A tela será limpa; o registro da sessão anterior continua guardado.', botao: 'Nova sessão' }).then(
-              (ok) => ok && void ctl.novaSessao(),
-            )
-          }
-        >
-          <IcNovaSessao /> Nova sessão
-        </button>
-        <div className="controle-fonte" role="group" aria-label="Tamanho da fonte na projeção">
-          <span className="controle-fonte-rotulo">Fonte</span>
-          <button className="botao pequeno" onClick={() => ctl.diminuirFonte('mouse')} disabled={e.escala <= 0.6} title="Diminuir a fonte da norma projetada (tecla −)" aria-label="Diminuir fonte">
-            A−
-          </button>
-          <button className="botao pequeno controle-fonte-valor" onClick={() => ctl.fonteNormal('mouse')} disabled={e.escala === 1} title="Voltar ao tamanho normal (100%)">
-            {Math.round(e.escala * 100)}%
-          </button>
-          <button className="botao pequeno" onClick={() => ctl.aumentarFonte('mouse')} disabled={e.escala >= 2.5} title="Aumentar a fonte da norma projetada (tecla +)" aria-label="Aumentar fonte">
-            A+
-          </button>
-        </div>
-        <button
-          className="link-discreto"
-          onClick={() => setVerTranscricao(!verTranscricao)}
-          title="Mostra, numa coluna à direita, a transcrição bruta e as referências detectadas. A transcrição é gravada no Registro mesmo oculta."
-        >
-          {verTranscricao ? 'ocultar transcrição' : 'mostrar transcrição e referências'}
-        </button>
+        {/* O menos usado fica no "⋯": nova sessão, tamanho da letra (também nas teclas + e −) e a transcrição. */}
+        <MenuMais
+          acima
+          classe="botao"
+          titulo="Mais opções da aula"
+          opcoes={[
+            { rotulo: 'Aumentar a letra (tecla +)', desc: `da norma projetada · agora ${Math.round(e.escala * 100)}%`, desativada: e.escala >= 2.5, aoClicar: () => ctl.aumentarFonte('mouse') },
+            { rotulo: 'Diminuir a letra (tecla −)', desc: `agora ${Math.round(e.escala * 100)}%`, desativada: e.escala <= 0.6, aoClicar: () => ctl.diminuirFonte('mouse') },
+            { rotulo: 'Letra normal (100%)', desativada: e.escala === 1, aoClicar: () => ctl.fonteNormal('mouse') },
+            {
+              rotulo: verTranscricao ? 'Ocultar a transcrição' : 'Mostrar a transcrição e as referências',
+              desc: 'a transcrição é gravada no Registro mesmo oculta',
+              aoClicar: () => setVerTranscricao(!verTranscricao),
+            },
+            {
+              rotulo: 'Nova sessão',
+              desc: `limpa a tela; a sessão das ${new Date(e.sessaoInicio).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })} fica guardada`,
+              aoClicar: () =>
+                void confirmar({ titulo: 'Começar uma nova sessão?', texto: 'A tela será limpa; o registro da sessão anterior continua guardado.', botao: 'Nova sessão' }).then(
+                  (ok) => ok && void ctl.novaSessao(),
+                ),
+            },
+          ]}
+        />
       </footer>
     </div>
   );

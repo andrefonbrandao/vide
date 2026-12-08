@@ -1,6 +1,7 @@
 // Minhas turmas: disciplinas (o que se repete todo semestre, com a lei principal) e turmas
 // (a disciplina num semestre, com os horários). Também o seletor do "modo da turma",
 // o aviso na hora da aula e a faixa do filtro nas listas.
+import { MenuMais } from '../comum/MenuMais';
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { avisar, confirmar } from '../comum/avisos';
 import { IcMais } from '../comum/Icones';
@@ -189,13 +190,14 @@ export function MinhasTurmas() {
   const prox = proximaAula(turmas, new Date());
   return (
     <Pagina
-      caminho="Turma"
       titulo="Minhas turmas"
       descricao="Disciplinas (com a lei principal e o conteúdo que se repete todo semestre) e turmas (a disciplina num semestre, com os horários)."
       acoes={
-        <button className="botao escuro com-icone" onClick={() => setEditando({ tipo: 'disciplina' })}>
-          <IcMais /> Nova disciplina
-        </button>
+        disciplinas.length > 0 && (
+          <button className="botao escuro com-icone" onClick={() => setEditando({ tipo: 'disciplina' })}>
+            <IcMais /> Nova disciplina
+          </button>
+        )
       }
     >
       {editando?.tipo === 'disciplina' && <FormDisciplina existente={editando.d} total={disciplinas.length} aoFechar={() => setEditando(null)} />}
@@ -231,22 +233,23 @@ export function MinhasTurmas() {
                       Lei principal: {abreviacaoDe(d.leiPrincipal)}
                     </span>
                   </div>
-                  <button className={`botao pequeno${recursos === d.id ? ' escuro' : ''}`} onClick={() => setRecursos(recursos === d.id ? null : d.id)}>
-                    Recursos
-                  </button>
-                  <button className="link-discreto" onClick={() => setEditando({ tipo: 'disciplina', d })}>
-                    editar
-                  </button>
-                  <button
-                    className="link-discreto"
-                    onClick={async () => {
-                      if (!(await confirmar({ titulo: `Apagar a disciplina "${d.nome}"?`, texto: 'As turmas dela também saem. Os materiais, questões e casos continuam no Vide (ficam sem disciplina).', botao: 'Apagar', perigo: true }))) return;
-                      await excluirDisciplina(d);
-                      avisar('Disciplina apagada');
-                    }}
-                  >
-                    apagar
-                  </button>
+                  <MenuMais
+                    titulo={`Opções de ${d.sigla || d.nome}`}
+                    opcoes={[
+                      { rotulo: 'Nova turma', desc: 'a disciplina num novo semestre', aoClicar: () => setEditando({ tipo: 'turma', d }) },
+                      { rotulo: recursos === d.id ? 'Fechar os recursos' : 'Recursos', desc: 'o que está ligado a esta disciplina', aoClicar: () => setRecursos(recursos === d.id ? null : d.id) },
+                      { rotulo: 'Editar a disciplina', aoClicar: () => setEditando({ tipo: 'disciplina', d }) },
+                      {
+                        rotulo: 'Apagar a disciplina',
+                        perigo: true,
+                        aoClicar: async () => {
+                          if (!(await confirmar({ titulo: `Apagar a disciplina "${d.nome}"?`, texto: 'As turmas dela também saem. Os materiais, questões e casos continuam no Vide (ficam sem disciplina).', botao: 'Apagar', perigo: true }))) return;
+                          await excluirDisciplina(d);
+                          avisar('Disciplina apagada');
+                        },
+                      },
+                    ]}
+                  />
                 </div>
                 {recursos === d.id && <RecursosDaDisciplina d={d} turmas={turmas.filter((t) => t.disciplinaId === d.id)} aoFechar={() => setRecursos(null)} />}
                 <ul className="lista-turmas">
@@ -272,34 +275,36 @@ export function MinhasTurmas() {
                             </button>
                           )
                         )}
-                        <button className="botao pequeno" onClick={() => setPlano({ d, t, tipo: 'ensino' })} title="Plano de ensino: ementa, competências, conteúdo, avaliação e bibliografia da disciplina; baixa em Word e PDF">
-                          Plano de ensino
-                        </button>
-                        <button className="botao pequeno" onClick={() => setPlano({ d, t, tipo: 'aula' })} title="Plano de aula desta turma: datas pelo calendário, temas da disciplina; baixa em Word e PDF">
-                          Plano de aula
-                        </button>
-                        <button className="link-discreto" onClick={() => setEditando({ tipo: 'turma', d, t })}>
-                          editar
-                        </button>
-                        <button className="link-discreto" onClick={() => void salvarTurma({ ...t, arquivada: !t.arquivada }, t).then(() => t.arquivada || (ativa?.turmaId === t.id && definirTurmaAtiva(null)))}>
-                          {t.arquivada ? 'desarquivar' : 'arquivar'}
-                        </button>
-                        <button
-                          className="link-discreto"
-                          onClick={async () => {
-                            if (!(await confirmar({ titulo: `Apagar a turma ${t.periodo}?`, texto: 'O processo, os links e os resultados dela continuam no Vide (ficam sem turma).', botao: 'Apagar', perigo: true }))) return;
-                            await excluirTurma(t);
-                          }}
-                        >
-                          apagar
-                        </button>
+                        <MenuMais
+                          titulo={`Opções da turma ${t.periodo}`}
+                          opcoes={[
+                            { rotulo: 'Plano de ensino', desc: 'ementa, conteúdo, avaliação e bibliografia', aoClicar: () => setPlano({ d, t, tipo: 'ensino' }) },
+                            { rotulo: 'Plano de aula', desc: 'as aulas com as datas desta turma', aoClicar: () => setPlano({ d, t, tipo: 'aula' }) },
+                            { rotulo: 'Editar a turma', desc: 'semestre, dias e horários', aoClicar: () => setEditando({ tipo: 'turma', d, t }) },
+                            {
+                              rotulo: t.arquivada ? 'Desarquivar' : 'Arquivar',
+                              desc: t.arquivada ? undefined : 'sai do seletor; nada é apagado',
+                              aoClicar: () => void salvarTurma({ ...t, arquivada: !t.arquivada }, t).then(() => t.arquivada || (ativa?.turmaId === t.id && definirTurmaAtiva(null))),
+                            },
+                            {
+                              rotulo: 'Apagar a turma',
+                              perigo: true,
+                              aoClicar: async () => {
+                                if (!(await confirmar({ titulo: `Apagar a turma ${t.periodo}?`, texto: 'O processo, os links e os resultados dela continuam no Vide (ficam sem turma).', botao: 'Apagar', perigo: true }))) return;
+                                await excluirTurma(t);
+                              },
+                            },
+                          ]}
+                        />
                       </li>
                     );
                   })}
                 </ul>
-                <button className="botao pequeno com-icone" onClick={() => setEditando({ tipo: 'turma', d })}>
-                  <IcMais tamanho={14} /> Nova turma
-                </button>
+                {!dela.length && (
+                  <button className="botao pequeno com-icone" onClick={() => setEditando({ tipo: 'turma', d })}>
+                    <IcMais tamanho={14} /> Nova turma
+                  </button>
+                )}
               </section>
             );
           })}

@@ -2069,3 +2069,39 @@ body:has(.ori-foco) .avisos-rapidos { bottom: 84px; }
 .deb-cola { border: 1px dashed #3d7a5c; background: #f3faf6; border-radius: 10px; padding: 8px 12px; }
 .deb-cola p { margin: 4px 0 0; }
 .deb-cola-rotulo { font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: #3d7a5c; }
+/* Navegação enxuta (pacote 46): seções na barra lateral, páginas da seção como abas no alto. */
+.abas-grupo { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; max-width: 1056px; box-sizing: border-box; margin: 18px auto 0; padding: 0; box-shadow: inset 0 -1px 0 var(--linha); }
+@media (max-width: 1120px) { .abas-grupo { margin: 18px 32px 0; } }
+.abas-grupo a { flex: none; padding: 8px 14px 10px; color: var(--tinta-2); font-weight: 700; font-size: 15px; text-decoration: none; border-bottom: 2.5px solid transparent; margin-bottom: -1px; }
+.abas-grupo a:hover { color: var(--tinta); }
+.abas-grupo a[aria-current='page'] { color: var(--tinta); border-bottom-color: var(--destaque); }
+.lateral-nav { gap: 2px; }
+.lateral-rodape { flex-direction: row; align-items: center; gap: 6px; }
+.lateral-rodape > .lateral-item { flex: 1; }
+.lateral.recolhida .lateral-rodape { flex-direction: column; }
+.lateral-drive { display: inline-flex; }
+.lateral-drive .topo-drive, .topo-drive { position: relative; width: 40px; height: 40px; border-radius: 12px; border: 1px solid var(--linha); background: #fff; color: var(--tinta-2); display: grid; place-items: center; cursor: pointer; flex: none; }
+.topo-drive .luz { position: absolute; right: 6px; bottom: 7px; width: 9px; height: 9px; border-radius: 50%; background: #b8c0bb; border: 2px solid #fff; }
+.topo-drive.ok .luz { background: #3f9a62; }
+.topo-drive.alerta .luz { background: #d8452b; }
+.topo-drive.sincronizando .luz, .topo-drive.entrando .luz { background: #c9a514; }
+.topo-drive.desligado { color: var(--tinta-3); }
+@media (max-width: 760px) {
+  .abas-grupo { margin: 0; padding: 12px 16px 0; box-shadow: none; gap: 6px; }
+  .abas-grupo a { padding: 7px 14px; border-radius: 999px; background: #fff; border: 1px solid var(--linha); margin: 0; font-size: 14px; }
+  .abas-grupo a[aria-current='page'] { background: var(--tinta); color: #fff; border-color: var(--tinta); }
+}
+/* Com abas no alto, o título da página repetiria o nome da aba: fica só para leitores de tela. */
+.abas-grupo ~ .pagina .pag-cab h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.abas-grupo ~ .pagina .pag-cab { justify-content: flex-end; min-height: 0; }
+.abas-grupo ~ .pagina .pag-cab:not(:has(.pag-acoes)) { display: none; }
+.menu-mais { min-width: 250px; }
+.menu-mais.esquerda { right: auto; left: 0; }
+.menu-mais button.perigo { color: #b5492b; }
+.menu-mais button:disabled { opacity: 0.45; cursor: default; }
+.menu-mais-pontos { min-width: 38px; justify-content: center; font-weight: 900; letter-spacing: 1px; }
+.seta-menu { font-size: 0.8em; opacity: 0.8; margin-left: 2px; }
+.menu-mais.acima { top: auto; bottom: calc(100% + 6px); }
+.aula-rodape .menu-mais-pontos { min-width: 44px; }
+.ajustes-avancado > summary { cursor: pointer; font-weight: 700; color: var(--tinta-2); padding: 6px 0; }
+.ajustes-avancado[open] > summary { margin-bottom: 10px; }

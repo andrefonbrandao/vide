@@ -4,7 +4,7 @@ import { useState, useSyncExternalStore } from 'react';
 import { servicoDrive, type EstadoDrive } from '../drive/servico';
 import { IcNuvem } from '../comum/Icones';
 
-function useDrive(): EstadoDrive {
+export function useDrive(): EstadoDrive {
   const s = servicoDrive();
   return useSyncExternalStore(s.assinar, s.obter);
 }

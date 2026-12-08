@@ -26,16 +26,20 @@ sejam publicadas de uma vez só, quando o professor autorizar ("pode publicar").
 
 ## Situação
 
-**Pacote 45** aberto em 2026-12-02, a partir da versão 0.60.0 (já publicada).
+**Pacote 46** aberto em 2026-12-08, a partir da versão 0.61.0 (já publicada).
+
+| # | Ideia | Situação |
+|---|---|---|
+| 1 | **Navegação mais enxuta, no estilo do app do Claude.** (a) **Barra lateral de 13 para 6 itens**: Início, Aula, Biblioteca (abas Leis e Materiais), Atividades (abas Questões, Casos e Processos), Turmas (abas Minhas turmas, Resultados, Registro das aulas e Arquivos exportáveis) e Orientandos; embaixo, Ajustes e a nuvem do Google Drive com a luz da situação (verde: sincronizado). As páginas de cada seção aparecem como abas no alto (no computador e no celular). (b) **"Links da turma" saiu**: tudo o que ela tinha (link, QR e desativar) já está em Questões › Treinos em casa, Casos › Treino em casa e Processos; no Início, os links ativos levam direto à página de cada um. (c) **Um só caminho para criar**: saiu o quadro "Criar rápido" do Início; os "Primeiros passos" mostram só o que ainda falta e somem quando feitos. (d) **Cabeçalhos curtos**: sem a etiqueta acima do título e sem a frase explicativa (ela aparece ao parar o mouse no título e nas telas vazias); nas páginas com abas, o título não se repete. (e) **Minhas turmas**: cada turma com um botão ("Entrar no modo da turma") e um menu "⋯" (plano de ensino, plano de aula, editar, arquivar, apagar); a disciplina com "⋯" (nova turma, recursos, editar, apagar). (f) **Questões abre direto na lista**; o botão "Adicionar ▾" oferece questões, questionário e treino em casa. (g) **Aula**: sumiu o aviso "Escuta desligada" (o botão já diz); no rodapé fica "Registrar momento" e um "⋯" com o tamanho da letra (também nas teclas + e −), a transcrição e "Nova sessão". (h) **Ajustes**: a conferência das leis e o teste do detector ficam numa seção fechada, "Avançado" | No pacote |
+
+## Pacotes anteriores
+
+### Pacote 45 (publicado como 0.61.0 em 2026-12-08)
 
 | # | Ideia | Situação |
 |---|---|---|
 | 1 | **Pedido à IA (questões de caso concreto): nova instrução.** O pedido agora diz à IA para não usar minúcias do texto literal da lei (por exemplo, se um prazo é de 5 ou de 10 dias) como o que separa a alternativa certa das erradas, e para dar mais peso à compreensão dos institutos processuais tratados na questão | Publicada (0.61.0) |
 | 2 | **"Questões para debate": a resposta aparece primeiro para o professor, e dá para voltar ao enunciado.** (i) Na prévia da tela do professor, a alternativa correta fica marcada (borda verde tracejada e "correta · só você vê") antes de revelar; embaixo dos botões fica à vista a resposta, a explicação e o fundamento. Nada disso vai para o projetor. (ii) Depois de revelar, o botão "‹ Esconder a resposta", a seta para a esquerda ou o PageUp do passador escondem a resposta e voltam ao enunciado (os riscos continuam); voltar de novo vai à questão anterior | Publicada (0.61.0) |
-
-**Fechado e publicado como versão 0.61.0.**
-
-## Pacotes anteriores
 
 ### Pacote 44 (publicado como 0.60.0 em 2026-12-01)
 

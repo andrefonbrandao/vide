@@ -5,7 +5,7 @@ import { useTurmas } from './Turmas';
 import { rotuloTurma } from '../turmas/banco';
 import { proximaAula } from '../turmas/horarios';
 import { useEffect, useState, type ReactNode } from 'react';
-import { IcAjustes, IcCasos, IcLei, IcLink, IcPasta, IcPerguntas, IcPlay, IcProcesso, IcQr, IcRegistro, IcSeta } from '../comum/Icones';
+import { IcAjustes, IcLei, IcLink, IcPasta, IcPerguntas, IcPlay, IcProcesso, IcQr, IcRegistro, IcSeta } from '../comum/Icones';
 import { irPara, type Acao, type Rota } from '../comum/navegacao';
 import { listarSessoes, type ResumoSessao } from '../comum/registro';
 import { listarDiplomas } from '../dados/db';
@@ -20,6 +20,7 @@ import { listarLinksTreino } from '../treino/publicar';
 import type { LinkTreino } from '../treino/tipos';
 import { Figura } from './ConsultaTela';
 import { liberadosDe } from './Processos';
+import { useDrive } from './PainelDrive';
 
 interface Dados {
   leis: Diploma[];
@@ -51,6 +52,17 @@ function abrirProcesso(id: string) {
   irPara('processos');
 }
 
+/** Um treino em casa abre na sua página: Questões › Treinos em casa ou Casos › Treino em casa. */
+function abrirTreino(l: LinkTreino) {
+  const casos = l.jogo === 'consulta';
+  try {
+    sessionStorage.setItem(casos ? 'vide.secaoCasos' : 'vide.secaoQuestoes', casos ? 'treino' : 'treinos');
+  } catch {
+    /* ignore */
+  }
+  irPara(casos ? 'casos' : 'questoes');
+}
+
 function Cartao({ tipo, icone, titulo, children, onClick }: { tipo: string; icone: ReactNode; titulo: string; children: ReactNode; onClick: () => void }) {
   return (
     <button type="button" className="cartao-continuar" onClick={onClick}>
@@ -80,6 +92,7 @@ export function Inicio() {
   const [d, setD] = useState<Dados | null>(null);
   const { disciplinas, turmas } = useTurmas();
   const { ativa } = useTurmaAtiva();
+  const drive = useDrive();
   useEffect(() => {
     void Promise.all([listarDiplomas(), listarMateriais(), listarQuestoes(), listarQuestionarios(), listarProcessos(), listarLinksTreino(), listarSessoes()]).then(
       ([leis, materiais, questoes, questionarios, processos, treinos, sessoes]) =>
@@ -95,9 +108,23 @@ export function Inicio() {
   const ultimaSessao = d.sessoes.find((s) => (s.contagem.fala ?? 0) + (s.contagem.projetado ?? 0) > 0);
   const novo = !d.leis.length && !d.materiais.length && !d.questoes && !d.processos.length;
   const links = [
-    ...publicados.map((p) => ({ id: p.id, titulo: p.titulo, desc: `processo · publicado ${quandoFoi(p.publicacao!.publicadoEm)}`, quando: p.publicacao!.publicadoEm })),
-    ...d.treinos.map((l) => ({ id: l.id, titulo: l.titulo, desc: `${l.jogo === 'consulta' ? 'casos' : l.jogo === 'forca' ? 'forca' : 'questões'} · criado ${quandoFoi(l.criado_em)}`, quando: l.criado_em })),
+    ...publicados.map((p) => ({ id: p.id, titulo: p.titulo, desc: `processo · publicado ${quandoFoi(p.publicacao!.publicadoEm)}`, quando: p.publicacao!.publicadoEm, abrir: () => abrirProcesso(p.id) })),
+    ...d.treinos.map((l) => ({
+      id: l.id,
+      titulo: l.titulo,
+      desc: `${l.jogo === 'consulta' ? 'casos' : l.jogo === 'forca' ? 'forca' : 'questões'} · criado ${quandoFoi(l.criado_em)}`,
+      quando: l.criado_em,
+      abrir: () => abrirTreino(l),
+    })),
   ].sort((a, b) => b.quando.localeCompare(a.quando));
+
+  // Primeiros passos: só o que ainda falta fazer (somem quando feitos).
+  const passos = [
+    !d.leis.length && <LinhaAtalho key="lei" icone={<IcLei />} titulo="Importar uma lei" desc="CPC, CF, CC… a partir do site do Planalto" rota="leis" acao="nova-lei" />,
+    !d.materiais.length && <LinhaAtalho key="mat" icone={<IcPasta />} titulo="Adicionar seus slides" desc="PDFs para projetar ao lado dos artigos" rota="materiais" acao="novo-material" />,
+    !d.questoes && <LinhaAtalho key="q" icone={<IcPerguntas />} titulo="Criar questões" desc="para o jogo em sala e o treino em casa" rota="questoes" acao="novas-questoes" />,
+    drive.status === 'desligado' && <LinhaAtalho key="drive" icone={<IcAjustes />} titulo="Conectar o Google Drive" desc="para guardar e usar em outros computadores" rota="ajustes" />,
+  ].filter(Boolean);
 
   const resumo = [
     d.leis.length ? `Lei principal: ${abreviacaoDe(diplomaPrincipal())}` : 'Nenhuma lei importada ainda',
@@ -124,25 +151,18 @@ export function Inicio() {
             <button className="botao primario com-icone" onClick={() => irPara('aula')}>
               <IcPlay tamanho={18} /> Começar aula
             </button>
-            <button className="botao fantasma-claro" onClick={() => irPara('links')}>
-              Links da turma
-            </button>
           </div>
         </div>
         <Figura id="juiz-m" expressao="feliz" className="inicio-hero-figura" />
       </section>
 
-      {novo ? (
+      {passos.length > 0 && (
         <section className="inicio-secao">
           <h2>Primeiros passos</h2>
-          <div className="inicio-grade-2 inicio-passos">
-            <LinhaAtalho icone={<IcLei />} titulo="Importar uma lei" desc="CPC, CF, CC… a partir do site do Planalto" rota="leis" acao="nova-lei" />
-            <LinhaAtalho icone={<IcPasta />} titulo="Adicionar seus slides" desc="PDFs para projetar ao lado dos artigos" rota="materiais" acao="novo-material" />
-            <LinhaAtalho icone={<IcPerguntas />} titulo="Criar questões" desc="para o jogo em sala e o treino em casa" rota="questoes" acao="novas-questoes" />
-            <LinhaAtalho icone={<IcAjustes />} titulo="Conectar o Google Drive" desc="para guardar e usar em outros computadores" rota="ajustes" />
-          </div>
+          <div className="inicio-grade-2 inicio-passos">{passos}</div>
         </section>
-      ) : (
+      )}
+      {!novo && (
         <section className="inicio-secao">
           <h2>Continue de onde parou</h2>
           <div className="inicio-cartoes">
@@ -166,7 +186,7 @@ export function Inicio() {
               </Cartao>
             )}
             {d.treinos[0] && (
-              <Cartao tipo="Treino em casa" icone={<IcLink tamanho={14} />} titulo={d.treinos[0].titulo} onClick={() => irPara('links')}>
+              <Cartao tipo="Treino em casa" icone={<IcLink tamanho={14} />} titulo={d.treinos[0].titulo} onClick={() => abrirTreino(d.treinos[0])}>
                 <span className="ajuda">criado {quandoFoi(d.treinos[0].criado_em)}</span>
                 <span className="selo laranja">
                   {d.treinos.length} {d.treinos.length === 1 ? 'link ativo' : 'links ativos'}
@@ -183,23 +203,13 @@ export function Inicio() {
         </section>
       )}
 
-      <div className="inicio-grade-2">
-        <section className="cartao inicio-bloco">
-          <h2>Criar rápido</h2>
-          <LinhaAtalho icone={<IcPerguntas />} titulo="Questões" desc="escrever, colar ou pedir à IA" rota="questoes" acao="novas-questoes" />
-          <LinhaAtalho icone={<IcCasos />} titulo="Caso para a Consulta" desc="um personagem conta o problema" rota="casos" acao="novo-caso" />
-          <LinhaAtalho icone={<IcProcesso />} titulo="Processo da turma" desc="em branco ou colado em texto" rota="processos" acao="novo-processo" />
-        </section>
+      {links.length > 0 && (
         <section className="cartao inicio-bloco">
           <div className="inicio-bloco-cab">
             <h2>Links ativos para a turma</h2>
-            <button className="link-discreto" onClick={() => irPara('links')}>
-              gerenciar
-            </button>
           </div>
-          {links.length ? (
-            links.slice(0, 3).map((l) => (
-              <button key={l.id} type="button" className="linha-atalho" onClick={() => irPara('links')}>
+          {links.slice(0, 4).map((l) => (
+              <button key={l.id} type="button" className="linha-atalho" onClick={l.abrir}>
                 <span className="linha-atalho-ic">
                   <IcQr />
                 </span>
@@ -209,12 +219,9 @@ export function Inicio() {
                 </span>
                 <IcSeta tamanho={16} />
               </button>
-            ))
-          ) : (
-            <p className="ajuda">Nenhum link publicado ainda. Treinos em casa e processos publicados aparecem aqui.</p>
-          )}
+            ))}
         </section>
-      </div>
+      )}
     </div>
   );
 }
