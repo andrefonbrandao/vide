@@ -30,8 +30,10 @@ sejam publicadas de uma vez só, quando o professor autorizar ("pode publicar").
 
 | # | Ideia | Situação |
 |---|---|---|
-| 1 | **Pedido à IA (questões de caso concreto): nova instrução.** O pedido agora diz à IA para não usar minúcias do texto literal da lei (por exemplo, se um prazo é de 5 ou de 10 dias) como o que separa a alternativa certa das erradas, e para dar mais peso à compreensão dos institutos processuais tratados na questão | No pacote |
-| 2 | **"Questões para debate": a resposta aparece primeiro para o professor, e dá para voltar ao enunciado.** (i) Na prévia da tela do professor, a alternativa correta fica marcada (borda verde tracejada e "correta · só você vê") antes de revelar; embaixo dos botões fica à vista a resposta, a explicação e o fundamento. Nada disso vai para o projetor. (ii) Depois de revelar, o botão "‹ Esconder a resposta", a seta para a esquerda ou o PageUp do passador escondem a resposta e voltam ao enunciado (os riscos continuam); voltar de novo vai à questão anterior | No pacote |
+| 1 | **Pedido à IA (questões de caso concreto): nova instrução.** O pedido agora diz à IA para não usar minúcias do texto literal da lei (por exemplo, se um prazo é de 5 ou de 10 dias) como o que separa a alternativa certa das erradas, e para dar mais peso à compreensão dos institutos processuais tratados na questão | Publicada (0.61.0) |
+| 2 | **"Questões para debate": a resposta aparece primeiro para o professor, e dá para voltar ao enunciado.** (i) Na prévia da tela do professor, a alternativa correta fica marcada (borda verde tracejada e "correta · só você vê") antes de revelar; embaixo dos botões fica à vista a resposta, a explicação e o fundamento. Nada disso vai para o projetor. (ii) Depois de revelar, o botão "‹ Esconder a resposta", a seta para a esquerda ou o PageUp do passador escondem a resposta e voltam ao enunciado (os riscos continuam); voltar de novo vai à questão anterior | Publicada (0.61.0) |
+
+**Fechado e publicado como versão 0.61.0.**
 
 ## Pacotes anteriores
 

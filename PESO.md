@@ -193,3 +193,26 @@ Processador 4 vezes mais lento (imita um notebook de entrada). Baixado só quand
 
 **Veredito: leve.** Nenhum limite passou; não é preciso mexer.
 
+
+### 2026-12-08 · versão 0.61.0
+
+Processador 4 vezes mais lento (imita um notebook de entrada). Baixado só quando usado (gzip): leitor de PDF (parte que roda à parte) 384 KB, montador do PDF dos autos 171 KB, leitor de PDF 143 KB, EditorVivo 87 KB.
+
+| Medida | Resultado | Limite | |
+|---|---|---|---|
+| JS principal (gzip), baixado ao abrir | 230 KB | 400 KB | ok |
+| Visual (CSS, gzip) | 45 KB | — | ok |
+| Abrir o Vide (primeira vez) | 1466 ms | 2000 ms | ok |
+| Abrir de novo (com cache) | 682 ms | — | ok |
+| Importar uma lei do tamanho do CPC | 1313 ms | — | ok |
+| Abrir a Aula | 130 ms | — | ok |
+| Digitar artigo até a alternativa | 105 ms | 400 ms | ok |
+| Clicar e o artigo aparecer no projetor | 152 ms | 400 ms | ok |
+| Primeira página do PDF no projetor | 252 ms | — | ok |
+| Passar para um slide com foto grande | 224 ms | 1500 ms | ok |
+| Busca geral (Ctrl K) | 108 ms | 600 ms | ok |
+| Memória (Aula + projeção + PDF) | 10.8 MB | 80 MB | ok |
+| Processador com a aula parada | 0.6% | 3% | ok |
+
+**Veredito: leve.** Nenhum limite passou; não é preciso mexer.
+
