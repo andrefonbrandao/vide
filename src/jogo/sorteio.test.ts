@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { assuntosDasQuestoes, sortearQuestoes } from './banco';
+import { assuntosDasQuestoes, organizarAssuntos, sortearQuestoes } from './banco';
 
 const qs = Array.from({ length: 15 }, (_, i) => ({ id: `q${i}`, etiquetas: i < 12 ? ['sentença'] : ['recursos', 'sentença'].slice(0, i === 14 ? 1 : 2).reverse() }));
 
@@ -23,4 +23,22 @@ test('sorteia 10 do assunto, sem repetir, em ordem aleatória', () => {
 test('se há menos que o pedido, vêm todas as do assunto', () => {
   expect(sortearQuestoes(qs, 'recursos', 10)).toHaveLength(qs.filter((q) => q.etiquetas.includes('recursos')).length);
   expect(sortearQuestoes(qs, null, 100)).toHaveLength(15);
+});
+
+test('organiza os assuntos: mais usados e grupos pela primeira palavra', () => {
+  const lista = [
+    ['sentença', 19], ['cumulação subsidiária', 4], ['cumulação eventual', 3], ['Citação', 3], ['citação por hora certa', 1],
+    ['ação', 10], ['competência', 1], ['petição inicial', 21], ['prazos', 3], ['inépcia', 4], ['emenda', 5], ['pedido', 4], ['cumulação de pedidos', 21],
+  ].map(([assunto, total]) => ({ assunto: assunto as string, total: total as number }));
+  const { topo, grupos } = organizarAssuntos(lista, 3);
+  expect(topo.map((a) => a.assunto)).toEqual(['cumulação de pedidos', 'petição inicial', 'sentença']);
+  const cumulacao = grupos.find((g) => g.titulo === 'cumulação');
+  expect(cumulacao?.itens.map((a) => a.assunto)).toEqual(['cumulação de pedidos', 'cumulação eventual', 'cumulação subsidiária']);
+  // "Citação" e "citação por hora certa" ficam juntas, sem ligar para maiúscula.
+  expect(grupos.find((g) => g.itens.some((a) => a.assunto === 'Citação'))?.itens).toHaveLength(2);
+  // Os sozinhos não têm título; a ordem é alfabética.
+  expect(grupos[0].itens[0].assunto).toBe('ação');
+  expect(grupos.find((g) => g.itens[0].assunto === 'prazos')?.titulo).toBe('');
+  // Poucos assuntos: sem a parte dos "mais usados".
+  expect(organizarAssuntos(lista.slice(0, 4), 3).topo).toEqual([]);
 });

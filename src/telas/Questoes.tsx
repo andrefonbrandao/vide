@@ -28,6 +28,7 @@ import {
 import { MODELO_IMPORTACAO, importarQuestoes } from '../jogo/importar';
 import { LETRAS, TEMPOS, TEMPO_PADRAO, TEMPO_PADRAO_CONCEITO, type Questao, type QuestaoJogo, type Questionario, type ResultadoJogo } from '../jogo/tipos';
 import { TreinosEmCasa } from './CompartilharTreino';
+import { FiltroAssunto } from './FiltroAssunto';
 import { filtrarMateriais, nomePasta, todasPastas } from '../material/organizacao';
 
 function useDados() {
@@ -726,16 +727,7 @@ export function ListaQuestoes({ aoAdicionar, secaoFixa }: { aoAdicionar: () => v
         <>
           <div className="filtros-mat">
             <input className="busca-mat" type="search" placeholder="Buscar por enunciado, pasta ou assunto" value={busca} onChange={(e) => setBusca(e.target.value)} />
-            {assuntos.length > 0 && (
-              <div className="etiquetas" aria-label="Filtrar por assunto">
-                <span className="ajuda" style={{ margin: 0 }}>Assuntos:</span>
-                {assuntos.map(({ assunto: a, total }) => (
-                  <button key={a} type="button" className={`etiqueta-mat${assunto === a ? ' ativa' : ''}`} onClick={() => setAssunto(assunto === a ? null : a)}>
-                    {a} <span className="total">{total}</span>
-                  </button>
-                ))}
-              </div>
-            )}
+            <FiltroAssunto assuntos={assuntos} valor={assunto} aoMudar={setAssunto} />
             {pastas.length > 0 && (
               <div className="linha-opcoes">
                 {pastas.map((p) => (

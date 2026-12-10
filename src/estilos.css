@@ -2105,3 +2105,19 @@ body:has(.ori-foco) .avisos-rapidos { bottom: 84px; }
 .aula-rodape .menu-mais-pontos { min-width: 44px; }
 .ajustes-avancado > summary { cursor: pointer; font-weight: 700; color: var(--tinta-2); padding: 6px 0; }
 .ajustes-avancado[open] > summary { margin-bottom: 10px; }
+/* Filtro de assunto das questões: botão que abre a lista organizada */
+.filtros-mat:has(.fa) { display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.filtros-mat:has(.fa) .busca-mat { flex: 1 1 320px; width: auto; }
+.filtros-mat:has(.fa) > .linha-opcoes { flex-basis: 100%; }
+.fa { position: relative; display: inline-flex; align-items: center; gap: 10px; }
+.fa-gatilho { max-width: 420px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fa-painel { position: absolute; top: calc(100% + 6px); right: 0; z-index: 45; width: min(440px, 92vw); background: #fff; border: 1px solid #dfe3dc; border-radius: 14px; box-shadow: 0 14px 40px rgba(20, 40, 34, 0.18); padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+.fa-busca { font: inherit; font-size: 14px; padding: 8px 12px; border: 1px solid var(--linha); border-radius: 10px; }
+.fa-lista { max-height: min(60vh, 460px); overflow-y: auto; display: flex; flex-direction: column; }
+.fa-titulo { font-size: 11px; font-weight: 800; letter-spacing: 0.07em; text-transform: uppercase; color: var(--tinta-3); padding: 10px 10px 4px; }
+.fa-grupo-nome { font-size: 13px; font-weight: 800; color: var(--tinta-2); padding: 8px 10px 2px; }
+.fa-opcao { width: 100%; box-sizing: border-box; display: flex; justify-content: space-between; gap: 12px; border: 0; background: none; font: inherit; font-size: 14px; font-weight: 600; color: var(--tinta); text-align: left; padding: 6px 10px; border-radius: 8px; cursor: pointer; }
+.fa-opcao.recuo { padding-left: 24px; }
+.fa-opcao:hover { background: #f1f4ef; }
+.fa-opcao.atual { background: color-mix(in srgb, var(--tinta) 9%, #fff); }
+.fa-opcao .total { color: var(--tinta-3); font-weight: 700; font-variant-numeric: tabular-nums; }

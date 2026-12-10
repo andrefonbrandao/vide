@@ -182,3 +182,25 @@ export async function aceitarRespostaDigitada(resultado: ResultadoJogo, iPergunt
   avisarMudanca();
   return null;
 }
+
+const semAcentoMinusculo = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
+/** Os assuntos organizados para escolher: os mais usados e todos em ordem alfabética,
+ *  agrupados pela primeira palavra ("cumulação alternativa", "cumulação eventual"… ficam juntos). */
+export interface GrupoAssuntos {
+  /** A primeira palavra comum ("cumulação"); vazio quando o grupo tem um assunto só. */
+  titulo: string;
+  itens: { assunto: string; total: number }[];
+}
+export function organizarAssuntos(assuntos: { assunto: string; total: number }[], maisUsados = 6): { topo: { assunto: string; total: number }[]; grupos: GrupoAssuntos[] } {
+  const chave = (s: string) => semAcentoMinusculo(s.trim().split(/[\s:—–-]+/)[0] ?? '');
+  const ordem = [...assuntos].sort((a, b) => a.assunto.localeCompare(b.assunto, 'pt-BR', { sensitivity: 'base' }));
+  const mapa = new Map<string, { assunto: string; total: number }[]>();
+  for (const a of ordem) {
+    const k = chave(a.assunto);
+    mapa.set(k, [...(mapa.get(k) ?? []), a]);
+  }
+  const grupos: GrupoAssuntos[] = [...mapa.values()].map((itens) => ({ titulo: itens.length > 1 ? (itens[0].assunto.trim().split(/[\s:—–-]+/)[0] ?? '') : '', itens }));
+  const topo = [...assuntos].sort((a, b) => b.total - a.total || a.assunto.localeCompare(b.assunto, 'pt-BR')).slice(0, assuntos.length > maisUsados * 2 ? maisUsados : 0);
+  return { topo, grupos };
+}
