@@ -204,3 +204,57 @@ export function organizarAssuntos(assuntos: { assunto: string; total: number }[]
   const topo = [...assuntos].sort((a, b) => b.total - a.total || a.assunto.localeCompare(b.assunto, 'pt-BR')).slice(0, assuntos.length > maisUsados * 2 ? maisUsados : 0);
   return { topo, grupos };
 }
+
+// ---------- Juntar assuntos parecidos ----------
+const PALAVRAS_VAZIAS = new Set(['de', 'da', 'do', 'das', 'dos', 'e', 'a', 'o', 'por', 'com', 'em', 'no', 'na', 'para']);
+/** Palavras que, a mais num assunto, não mudam o tema ("extinção sem [resolução de] mérito"). */
+const PALAVRAS_DE_ENCHIMENTO = new Set(['pedido', 'pedidos', 'resolucao', 'processo', 'processual', 'acao']);
+function palavrasDoAssunto(s: string): string[] {
+  return semAcentoMinusculo(s)
+    .split(/[^a-z0-9]+/)
+    .filter((p) => p && !PALAVRAS_VAZIAS.has(p))
+    .map((p) => (p.length > 3 && p.endsWith('s') ? p.slice(0, -1) : p));
+}
+
+/** Grupos de assuntos que parecem ser o mesmo (para sugerir juntar). O primeiro de cada grupo é o mais usado. */
+export function assuntosParecidos(assuntos: { assunto: string; total: number }[]): { assunto: string; total: number }[][] {
+  const pal = assuntos.map((a) => ({ a, p: palavrasDoAssunto(a.assunto) }));
+  const mesmo = (x: string[], y: string[]) => {
+    if (!x.length || !y.length || x[0] !== y[0]) return false;
+    const [menor, maior] = x.length <= y.length ? [x, y] : [y, x];
+    const resto = [...maior];
+    for (const w of menor) {
+      const i = resto.indexOf(w);
+      if (i < 0) return false;
+      resto.splice(i, 1);
+    }
+    return resto.every((w) => PALAVRAS_DE_ENCHIMENTO.has(w) || PALAVRAS_DE_ENCHIMENTO.has(`${w}s`));
+  };
+  // Junta em grupos (se A ~ B e B ~ C, ficam os três juntos).
+  const grupo = pal.map((_, i) => i);
+  const raiz = (i: number): number => (grupo[i] === i ? i : (grupo[i] = raiz(grupo[i])));
+  for (let i = 0; i < pal.length; i++) for (let j = i + 1; j < pal.length; j++) if (mesmo(pal[i].p, pal[j].p)) grupo[raiz(i)] = raiz(j);
+  const mapa = new Map<number, { assunto: string; total: number }[]>();
+  pal.forEach((x, i) => mapa.set(raiz(i), [...(mapa.get(raiz(i)) ?? []), x.a]));
+  return [...mapa.values()]
+    .filter((g) => g.length > 1)
+    .map((g) => g.sort((a, b) => b.total - a.total || a.assunto.length - b.assunto.length))
+    .sort((a, b) => a[0].assunto.localeCompare(b[0].assunto, 'pt-BR'));
+}
+
+/** Troca os assuntos `de` por `para` em todas as questões. Devolve quantas questões mudaram. */
+export async function juntarAssuntos(de: string[], para: string): Promise<number> {
+  const alvo = para.trim();
+  if (!alvo) return 0;
+  const tirar = new Set(de);
+  const todas = await db.questoes.toArray();
+  const agora = agoraISO();
+  const mudadas = todas
+    .filter((q) => !q.excluido_em && (q.etiquetas ?? []).some((e) => tirar.has(e)))
+    .map((q) => ({ ...q, etiquetas: [...new Set((q.etiquetas ?? []).map((e) => (tirar.has(e) ? alvo : e)))], atualizado_em: agora }));
+  if (mudadas.length) {
+    await db.questoes.bulkPut(mudadas);
+    avisarMudanca();
+  }
+  return mudadas.length;
+}

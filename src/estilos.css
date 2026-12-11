@@ -2121,3 +2121,23 @@ body:has(.ori-foco) .avisos-rapidos { bottom: 84px; }
 .fa-opcao:hover { background: #f1f4ef; }
 .fa-opcao.atual { background: color-mix(in srgb, var(--tinta) 9%, #fff); }
 .fa-opcao .total { color: var(--tinta-3); font-weight: 700; font-variant-numeric: tabular-nums; }
+.fa-rodape { border: 0; border-top: 1px solid var(--linha); background: none; font: inherit; font-size: 13px; font-weight: 700; color: var(--tinta-2); text-align: left; padding: 9px 10px 3px; cursor: pointer; }
+.fa-rodape:hover { color: var(--tinta); text-decoration: underline; }
+/* Janela "Juntar assuntos" */
+.modal.ja { width: min(680px, 100%); max-height: 90vh; overflow-y: auto; }
+.ja-cab { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.ja-cab h2 { margin: 0; }
+.ja h3 { margin: 16px 0 8px; font-size: 16px; }
+.ja-sugestoes { display: flex; flex-direction: column; gap: 10px; }
+.ja-sugestao { border: 1px solid var(--linha); border-radius: 12px; padding: 10px 12px; background: #fff; display: flex; flex-direction: column; gap: 8px; }
+.ja-sugestao ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 2px; }
+.ja-nome { border: 0; background: none; font: inherit; font-weight: 600; color: var(--tinta); padding: 2px 6px; border-radius: 6px; cursor: pointer; text-align: left; }
+.ja-nome:hover { background: #f1f4ef; }
+.ja-nome.atual { background: color-mix(in srgb, var(--tinta) 10%, #fff); font-weight: 800; }
+.ja-acoes { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; }
+.ja-campo { display: flex; flex-direction: column; gap: 3px; font-size: 13px; font-weight: 700; color: var(--tinta-2); flex: 1 1 260px; }
+.ja-campo input { font: inherit; font-size: 14px; font-weight: 600; padding: 6px 10px; border: 1px solid var(--linha); border-radius: 8px; }
+.ja-lista { max-height: 240px; overflow-y: auto; border: 1px solid var(--linha); border-radius: 10px; padding: 4px; margin: 8px 0 10px; background: #fff; }
+.ja-item { display: flex; align-items: center; gap: 8px; padding: 4px 8px; border-radius: 6px; font-size: 14px; cursor: pointer; }
+.ja-item:hover { background: #f1f4ef; }
+.ja-item span:nth-child(2) { flex: 1; }

@@ -30,7 +30,10 @@ sejam publicadas de uma vez só, quando o professor autorizar ("pode publicar").
 
 | # | Ideia | Situação |
 |---|---|---|
-| 1 | **Questões: o filtro por assunto virou uma lista organizada.** No lugar da nuvem de botões de assunto, um botão **"Assunto ▾"** ao lado da busca abre uma lista com uma caixa para procurar (sem ligar para acentos), **"Todos os assuntos"**, os **mais usados** no alto e depois **todos de A a Z**, com os que começam pela mesma palavra agrupados ("citação…": citação, com hora certa, eletrônica…), cada um com o número de questões. Escolhido o assunto, o botão mostra qual é e há "limpar" | No pacote |
+| 1 | **Questões: o filtro por assunto virou uma lista organizada.** No lugar da nuvem de botões de assunto, um botão **"Assunto ▾"** ao lado da busca abre uma lista com uma caixa para procurar (sem ligar para acentos), **"Todos os assuntos"**, os **mais usados** no alto e depois **todos de A a Z**, com os que começam pela mesma palavra agrupados ("citação…": citação, com hora certa, eletrônica…), cada um com o número de questões. Escolhido o assunto, o botão mostra qual é e há "limpar" | Publicada (0.63.0) |
+| 2 | **Juntar assuntos.** No fim da lista "Assunto ▾", o link **"Juntar assuntos repetidos ou parecidos…"** abre uma janela com (a) **sugestões**: grupos de assuntos que parecem o mesmo ("citação com hora certa" e "citação por hora certa"; "extinção sem mérito" e "extinção sem resolução de mérito"; diferenças de maiúscula, plural, "de", "por"…), cada um com o nome que fica (o mais usado, ou outro clicando ou digitando), o botão "Juntar" e "não são iguais"; e (b) **escolher à mão**: marcar dois ou mais assuntos e juntar num nome. Pede confirmação; as questões continuam as mesmas, só o nome do assunto muda (em todas as turmas) | Publicada (0.63.0) |
+
+**Fechado e publicado como versão 0.63.0.**
 
 ## Pacotes anteriores
 

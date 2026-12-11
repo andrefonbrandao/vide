@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { assuntosDasQuestoes, organizarAssuntos, sortearQuestoes } from './banco';
+import { assuntosDasQuestoes, assuntosParecidos, organizarAssuntos, sortearQuestoes } from './banco';
 
 const qs = Array.from({ length: 15 }, (_, i) => ({ id: `q${i}`, etiquetas: i < 12 ? ['sentença'] : ['recursos', 'sentença'].slice(0, i === 14 ? 1 : 2).reverse() }));
 
@@ -41,4 +41,25 @@ test('organiza os assuntos: mais usados e grupos pela primeira palavra', () => {
   expect(grupos.find((g) => g.itens[0].assunto === 'prazos')?.titulo).toBe('');
   // Poucos assuntos: sem a parte dos "mais usados".
   expect(organizarAssuntos(lista.slice(0, 4), 3).topo).toEqual([]);
+});
+
+test('sugere juntar assuntos parecidos (e não junta os diferentes)', () => {
+  const l = (s: [string, number][]) => s.map(([assunto, total]) => ({ assunto, total }));
+  const g = assuntosParecidos(
+    l([
+      ['citação com hora certa', 2], ['citação por hora certa', 1], ['citação', 3],
+      ['extinção sem resolução do mérito', 2], ['extinção sem mérito', 1], ['extinção sem resolução de mérito', 1], ['extinção com resolução de mérito', 1],
+      ['cumulação subsidiária', 4], ['cumulação subsidiária de pedidos', 2],
+      ['competência internacional', 1], ['competência internacional concorrente', 1],
+      ['prescrição', 2], ['Prescrição', 1],
+      ['coisa julgada', 1], ['coisa julgada material', 3],
+    ]),
+  );
+  const nomes = g.map((x) => x.map((a) => a.assunto));
+  expect(nomes).toContainEqual(['citação com hora certa', 'citação por hora certa']);
+  expect(nomes).toContainEqual(['extinção sem resolução do mérito', 'extinção sem mérito', 'extinção sem resolução de mérito']);
+  expect(nomes).toContainEqual(['cumulação subsidiária', 'cumulação subsidiária de pedidos']);
+  expect(nomes).toContainEqual(['prescrição', 'Prescrição']);
+  const juntos = nomes.flat();
+  for (const nao of ['citação', 'extinção com resolução de mérito', 'competência internacional', 'competência internacional concorrente', 'coisa julgada', 'coisa julgada material']) expect(juntos).not.toContain(nao);
 });
